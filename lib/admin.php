@@ -1,10 +1,5 @@
 <?php
-/**
- * Recursos administrativos do TarefAí.
- * O papel "admin" controla a plataforma; a gestão de projetos continua
- * sendo determinada exclusivamente por projetos.id_usuario_criador
- * e gestores_projeto.
- */
+
 
 function adminEscapar($valor): string
 {
@@ -41,13 +36,7 @@ function adminExcluirProjeto(PDO $pdo, int $projetoId): void
     $stmt->execute([$projetoId]);
 }
 
-/**
- * Exclui um usuário preservando projetos com outro gestor.
- * Se não houver outro gestor, o projeto é excluído conforme a política
- * definida para a exclusão de contas no TarefAí.
- *
- * Deve ser chamada dentro de uma transação.
- */
+
 function adminExcluirUsuario(PDO $pdo, int $usuarioId, int $adminId): ?string
 {
     if ($usuarioId === $adminId) {
@@ -122,14 +111,14 @@ function adminExcluirUsuario(PDO $pdo, int $usuarioId, int $adminId): ?string
             ");
             $stmtParticipante->execute([$novoCriadorId, $projetoId]);
 
-            // O novo criador já possui poder de gestão pelo próprio vínculo de criador.
-            // O vínculo antigo será removido pela exclusão do usuário.
+            
+            
         } else {
             adminExcluirProjeto($pdo, $projetoId);
         }
     }
 
-    // Remove referências a convites criados pelo usuário antes da cascata.
+    
     $stmt = $pdo->prepare("
         DELETE FROM notificacoes
         WHERE id_convite IN (
@@ -140,7 +129,7 @@ function adminExcluirUsuario(PDO $pdo, int $usuarioId, int $adminId): ?string
     ");
     $stmt->execute([$usuarioId]);
 
-    // Revoga convites pendentes destinados ao e-mail da conta.
+    
     $stmt = $pdo->prepare("
         UPDATE convites_projeto
         SET status = 'revogado'
@@ -149,7 +138,7 @@ function adminExcluirUsuario(PDO $pdo, int $usuarioId, int $adminId): ?string
     ");
     $stmt->execute([$usuario['email']]);
 
-    // A tabela de notificações não possui FK para usuarios.
+    
     $stmt = $pdo->prepare("DELETE FROM notificacoes WHERE id_usuario = ?");
     $stmt->execute([$usuarioId]);
 
@@ -179,7 +168,7 @@ function adminRemoverFoto(?string $caminhoRelativo): void
         return;
     }
 
-    $caminho = $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/uploads/perfis/' . $nomeArquivo;
+    $caminho = __DIR__ . '/../uploads/perfis/' . $nomeArquivo;
     if (is_file($caminho)) {
         @unlink($caminho);
     }

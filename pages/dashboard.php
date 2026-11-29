@@ -1,33 +1,33 @@
 
 <?php
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
+require_once __DIR__  . '/../lib/database/connection.php';
+require_once __DIR__  . '/../lib/auth.php';
 
 exigirLogin();
 
-// =============================================
-// DADOS DO USUÁRIO
-// =============================================
+
+
+
 
 $usuarioId = (int) $_SESSION['usuario_id'];
 $nomeUsuario = $_SESSION['nome'] ?? 'Usuário';
 $isAdmin = (($_SESSION['role'] ?? '') === 'admin');
 
-// =============================================
-// FUNÇÕES AUXILIARES
-// =============================================
+
+
+
 
 function escapar($valor): string
 {
     return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 }
 
-// =============================================
-// FILTRO DE VISIBILIDADE DOS PROJETOS
-// =============================================
 
-// Inclui projetos criados, gerenciados ou aceitos como participante.
+
+
+
+
 $filtroProjetos = "(
     p.id_usuario_criador = ?
     OR EXISTS (
@@ -50,9 +50,9 @@ $parametros = [
     $usuarioId
 ];
 
-// =============================================
-// VARIÁVEIS INICIAIS
-// =============================================
+
+
+
 
 $erro = '';
 
@@ -64,15 +64,15 @@ $tarefasPendentes = 0;
 $projetosRecentes = [];
 $tarefasRecentes = [];
 
-// =============================================
-// CONSULTAS DO DASHBOARD
-// =============================================
+
+
+
 
 try {
 
-    // =========================================
-    // TOTAL DE PROJETOS
-    // =========================================
+    
+    
+    
 
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
@@ -84,9 +84,9 @@ try {
 
     $totalProjetos = (int) $stmt->fetchColumn();
 
-    // =========================================
-    // ESTATÍSTICAS DAS TAREFAS
-    // =========================================
+    
+    
+    
 
     $sql = "SELECT
                 COUNT(*) AS total,
@@ -124,9 +124,9 @@ try {
 
     $tarefasPendentes = (int) ($estatisticas['pendentes'] ?? 0);
 
-    // =========================================
-    // PROJETOS RECENTES
-    // =========================================
+    
+    
+    
 
     $stmt = $pdo->prepare(
         "SELECT
@@ -146,9 +146,9 @@ try {
 
     $projetosRecentes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // =========================================
-    // TAREFAS RECENTES
-    // =========================================
+    
+    
+    
 
     $sql = "SELECT
                 t.id,
@@ -202,21 +202,17 @@ try {
 
     <section class="dashboard-container">
 
-        <!-- =====================================
-             MENU LATERAL
-        ====================================== -->
+        
 
         <?php
-            require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php';
+            require_once __DIR__  . '/../components/sidebar.php';
         ?>
 
-        <!-- =====================================
-             CONTEÚDO PRINCIPAL
-        ====================================== -->
+        
 
         <main class="main-content">
 
-            <!-- CABEÇALHO -->
+            
 
             <header class="topbar">
 
@@ -232,9 +228,7 @@ try {
 
             </header>
 
-            <!-- =================================
-                 BOAS-VINDAS
-            ================================== -->
+            
 
             <section class="welcome-section">
 
@@ -256,9 +250,7 @@ try {
 
             </section>
 
-            <!-- =================================
-                 MENSAGENS DE ERRO
-            ================================== -->
+            
 
             <?php if ($erro): ?>
 
@@ -268,13 +260,11 @@ try {
 
             <?php else: ?>
 
-                <!-- =================================
-                     CARDS DE ESTATÍSTICAS
-                ================================== -->
+                
 
                 <section class="stats-grid">
 
-                    <!-- TOTAL DE PROJETOS -->
+                    
 
                     <article class="stat-card">
 
@@ -298,7 +288,7 @@ try {
 
                     </article>
 
-                    <!-- TOTAL DE TAREFAS -->
+                    
 
                     <article class="stat-card">
 
@@ -322,7 +312,7 @@ try {
 
                     </article>
 
-                    <!-- TAREFAS CONCLUÍDAS -->
+                    
 
                     <article class="stat-card">
 
@@ -346,7 +336,7 @@ try {
 
                     </article>
 
-                    <!-- TAREFAS PENDENTES -->
+                    
 
                     <article class="stat-card">
 
@@ -372,15 +362,11 @@ try {
 
                 </section>
 
-                <!-- =================================
-                     LISTAGENS DO DASHBOARD
-                ================================== -->
+                
 
                 <section class="dashboard-grid">
 
-                    <!-- =================================
-                         PROJETOS RECENTES
-                    ================================== -->
+                    
 
                     <article class="content-card">
 
@@ -456,9 +442,7 @@ try {
 
                     </article>
 
-                    <!-- =================================
-                         TAREFAS RECENTES
-                    ================================== -->
+                    
 
                     <article class="content-card">
 
@@ -500,7 +484,7 @@ try {
 
                                     <section class="task-item">
 
-                                        <!-- STATUS DA TAREFA -->
+                                        
 
                                         <section class="task-status <?= $tarefa['completo_em'] ? 'completed' : 'pending' ?>">
 
@@ -508,7 +492,7 @@ try {
 
                                         </section>
 
-                                        <!-- INFORMAÇÕES DA TAREFA -->
+                                        
 
                                         <section class="task-info">
 
@@ -522,7 +506,7 @@ try {
 
                                         </section>
 
-                                        <!-- SITUAÇÃO -->
+                                        
 
                                         <span class="task-badge <?= $tarefa['completo_em'] ? 'badge-completed' : 'badge-pending' ?>">
 
@@ -544,9 +528,7 @@ try {
 
             <?php endif; ?>
 
-            <!-- =====================================
-                 RODAPÉ
-            ====================================== -->
+            
 
             <footer class="dashboard-footer">
 

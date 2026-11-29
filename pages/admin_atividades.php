@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/admin.php';
+require_once __DIR__ . '/../lib/database/connection.php';
+require_once __DIR__ . '/../lib/auth.php';
+require_once __DIR__ . '/../lib/admin.php';
 
 exigirAdmin();
 
@@ -35,8 +35,8 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
-<div class="dashboard-container">
-    <?php require $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php'; ?>
+<section class="dashboard-container">
+    <?php require __DIR__ . '/../components/sidebar.php'; ?>
     <main class="main-content admin-main">
         <header class="topbar">
             <section><span class="topbar-label">ADMINISTRAÇÃO</span><h1>Histórico de atividades</h1></section>
@@ -45,13 +45,13 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <p class="admin-intro">Registro das operações realizadas na área administrativa, incluindo alterações de permissões, bloqueios, exclusões e transferências de projetos.</p>
 
         <section class="admin-card">
-            <div class="admin-toolbar">
-                <div><h2>Registro de ações</h2><p style="margin:5px 0 0;color:var(--text-secondary);font-size:12px"><?= $total ?> registro(s)</p></div>
-            </div>
+            <section class="admin-toolbar">
+                <section><h2>Registro de ações</h2><p style="margin:5px 0 0;color:var(--text-secondary);font-size:12px"><?= $total ?> registro(s)</p></section>
+            </section>
             <?php if (!$logs): ?>
-                <div class="admin-empty">Nenhuma ação administrativa foi registrada até o momento.</div>
+                <section class="admin-empty">Nenhuma ação administrativa foi registrada até o momento.</section>
             <?php else: ?>
-                <div class="admin-table-wrap">
+                <section class="admin-table-wrap">
                     <table class="admin-table">
                         <thead><tr><th>Administrador</th><th>Ação</th><th>Entidade</th><th>Detalhes</th><th>Data</th></tr></thead>
                         <tbody>
@@ -66,7 +66,7 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-                </div>
+                </section>
                 <?php if ($totalPaginas > 1): ?>
                     <nav class="admin-pagination">
                         <?php if ($pagina > 1): ?><a href="?pagina=<?= $pagina - 1 ?>">Anterior</a><?php endif; ?>
@@ -77,6 +77,6 @@ $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <?php endif; ?>
         </section>
     </main>
-</div>
+</section>
 </body>
 </html>

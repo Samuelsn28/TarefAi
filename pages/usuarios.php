@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/admin.php';
+require_once __DIR__  . '/../lib/database/connection.php';
+require_once __DIR__  . '/../lib/auth.php';
+require_once __DIR__  . '/../lib/admin.php';
 
 exigirAdmin();
 
@@ -192,8 +192,8 @@ function usuariosUrl(int $pagina, string $busca, string $status): string
     <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
-<div class="dashboard-container">
-    <?php require $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php'; ?>
+<section class="dashboard-container">
+    <?php require __DIR__  . '/../components/sidebar.php'; ?>
     <main class="main-content admin-main">
         <header class="topbar">
             <section><span class="topbar-label">ADMINISTRAÇÃO</span><h1>Usuários</h1></section>
@@ -202,17 +202,17 @@ function usuariosUrl(int $pagina, string $busca, string $status): string
 
         <p class="admin-intro">Gerencie contas e permissões globais. Ser administrador não transforma um usuário em gestor dos projetos de outras pessoas.</p>
 
-        <?php if ($erro !== ''): ?><div class="admin-alert error"><?= adminEscapar($erro) ?></div><?php endif; ?>
-        <?php if ($sucesso !== ''): ?><div class="admin-alert success"><?= adminEscapar($sucesso) ?></div><?php endif; ?>
+        <?php if ($erro !== ''): ?><section class="admin-alert error"><?= adminEscapar($erro) ?></section><?php endif; ?>
+        <?php if ($sucesso !== ''): ?><section class="admin-alert success"><?= adminEscapar($sucesso) ?></section><?php endif; ?>
 
-        <div class="admin-note">
+        <section class="admin-note">
             <strong>Diferença entre permissões:</strong> Administrador controla a plataforma inteira.
             Gestor de projeto é definido individualmente em cada projeto pelo criador ou pelo vínculo em
             <code>gestores_projeto</code>. Um usuário comum pode ser gestor em um projeto e participante em outro.
-        </div>
+        </section>
 
         <section class="admin-card">
-            <div class="admin-toolbar">
+            <section class="admin-toolbar">
                 <form class="admin-search" method="GET">
                     <input class="admin-input" type="search" name="busca" placeholder="Buscar por nome ou e-mail..." value="<?= adminEscapar($busca) ?>">
                     <select class="admin-select" name="status">
@@ -223,9 +223,9 @@ function usuariosUrl(int $pagina, string $busca, string $status): string
                     <button class="admin-btn primary" type="submit">Filtrar</button>
                 </form>
                 <span class="admin-badge"><?= $total ?> conta(s)</span>
-            </div>
+            </section>
 
-            <div class="admin-table-wrap">
+            <section class="admin-table-wrap">
                 <table class="admin-table">
                     <thead><tr><th>Usuário</th><th>Permissão da plataforma</th><th>Status</th><th>Projetos gerenciados</th><th>Último acesso</th><th>Ações</th></tr></thead>
                     <tbody>
@@ -240,7 +240,7 @@ function usuariosUrl(int $pagina, string $busca, string $status): string
                                 <?php if ((int) $u['id'] === $adminId): ?>
                                     <span class="admin-badge">Sua conta</span>
                                 <?php else: ?>
-                                    <div class="admin-actions">
+                                    <section class="admin-actions">
                                         <form method="POST" class="admin-actions">
                                             <input type="hidden" name="csrf_token" value="<?= adminEscapar($_SESSION['csrf_token']) ?>">
                                             <input type="hidden" name="id_usuario" value="<?= (int) $u['id'] ?>">
@@ -264,7 +264,7 @@ function usuariosUrl(int $pagina, string $busca, string $status): string
                                             <input class="admin-input" type="password" name="senha_admin" placeholder="Sua senha" required autocomplete="current-password" aria-label="Sua senha de administrador">
                                             <button class="admin-btn danger" type="submit">Excluir</button>
                                         </form>
-                                    </div>
+                                    </section>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -272,7 +272,7 @@ function usuariosUrl(int $pagina, string $busca, string $status): string
                     <?php if (!$usuarios): ?><tr><td colspan="6" class="admin-empty">Nenhum usuário encontrado.</td></tr><?php endif; ?>
                     </tbody>
                 </table>
-            </div>
+            </section>
 
             <?php if ($totalPaginas > 1): ?>
                 <nav class="admin-pagination">
@@ -283,6 +283,6 @@ function usuariosUrl(int $pagina, string $busca, string $status): string
             <?php endif; ?>
         </section>
     </main>
-</div>
+</section>
 </body>
 </html>

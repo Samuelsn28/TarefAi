@@ -1,7 +1,5 @@
 
-/* =====================================
-   CONFIGURAÇÕES GERAIS
-===================================== */
+
 
 * {
     margin: 0;
@@ -10,8 +8,8 @@
 }
 
 :root {
-    --primary: #635bdb;
-    --primary-dark: #5148c7;
+    --primary: #0097b2;
+    --primary-dark: #007d94;
     --background: #f5f6fb;
     --white: #ffffff;
     --text: #20243a;
@@ -20,15 +18,15 @@
     --green: #16a779;
     --orange: #ed9c45;
     --blue: #4489e8;
-    --purple: #8067df;
+    --purple: var(--primary);
     --danger: #e05d65;
     --danger-border: #f0cfd2;
 
-    /* Superfícies e estados semânticos */
+    
     --surface-muted: #f8fafc;
     --surface-soft: #f1f5f9;
-    --surface-hover: #f3f2ff;
-    --surface-primary: #eeedff;
+    --surface-hover: #eaf7f8;
+    --surface-primary: #e6f5f7;
     --input-background: var(--white);
     --text-secondary: #64748b;
     --text-muted: #94a3b8;
@@ -40,8 +38,8 @@
     --warning-text: #92400e;
     --danger-bg: #fee2e2;
     --danger-text: #991b1b;
-    --info-bg: #e0e7ff;
-    --info-text: #4338ca;
+    --info-bg: #e6f5f7;
+    --info-text: #007d94;
     --neutral-bg: #f1f5f9;
     --neutral-text: #475569;
 }
@@ -63,9 +61,7 @@ a {
 }
 
 
-/* =====================================
-   CONTEÚDO PRINCIPAL
-===================================== */
+
 
 .main-content {
     flex: 1;
@@ -110,7 +106,7 @@ a {
     font-weight: 800;
 }
 
-.topbar-user > div:last-child {
+.topbar-user > section:last-child {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -126,12 +122,10 @@ a {
 }
 
 
-/* =====================================
-   BOAS-VINDAS
-===================================== */
+
 
 .welcome-section {
-    background: linear-gradient(110deg, #6258d5, #8375eb);
+    background: linear-gradient(110deg, #0097b2, #20b2c8);
     color: white;
     border-radius: 15px;
     padding: 28px 32px;
@@ -166,9 +160,7 @@ a {
 }
 
 
-/* =====================================
-   INDICADORES
-===================================== */
+
 
 .stats-grid {
     display: grid;
@@ -220,7 +212,7 @@ a {
     color: var(--orange);
 }
 
-.stat-card > div:last-child {
+.stat-card > section:last-child {
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -242,9 +234,7 @@ a {
 }
 
 
-/* =====================================
-   CARDS DE CONTEÚDO
-===================================== */
+
 
 .dashboard-grid {
     display: grid;
@@ -290,9 +280,7 @@ a {
 }
 
 
-/* =====================================
-   PROJETOS
-===================================== */
+
 
 .project-list,
 .task-list {
@@ -347,9 +335,7 @@ a {
 }
 
 
-/* =====================================
-   TAREFAS
-===================================== */
+
 
 .task-item {
     display: flex;
@@ -421,9 +407,7 @@ a {
 }
 
 
-/* =====================================
-   ESTADOS VAZIOS E ERROS
-===================================== */
+
 
 .empty-state {
     min-height: 145px;
@@ -451,9 +435,7 @@ a {
 }
 
 
-/* =====================================
-   RODAPÉ
-===================================== */
+
 
 .dashboard-footer {
     display: flex;
@@ -467,9 +449,7 @@ a {
 }
 
 
-/* =====================================
-   RESPONSIVIDADE
-===================================== */
+
 
 @media (max-width: 1100px) {
 
@@ -493,7 +473,7 @@ a {
         font-size: 22px;
     }
 
-    .topbar-user > div:last-child {
+    .topbar-user > section:last-child {
         display: none;
     }
 
@@ -572,9 +552,7 @@ a {
 
 }
 
-/* =====================================
-   TEMA ESCURO GLOBAL
-===================================== */
+
 
 html[data-theme="escuro"] {
     color-scheme: dark;
@@ -589,7 +567,7 @@ html[data-theme="escuro"] {
     --surface-muted: #252a3a;
     --surface-soft: #292e40;
     --surface-hover: #30334a;
-    --surface-primary: #30304d;
+    --surface-primary: #203c44;
     --input-background: #171a27;
     --text-secondary: #a5abc0;
     --text-muted: #8991aa;
@@ -602,7 +580,7 @@ html[data-theme="escuro"] {
     --danger-bg: #432a32;
     --danger-text: #ffabb3;
     --info-bg: #30334a;
-    --info-text: #b9b2ff;
+    --info-text: #8bd5e5;
     --neutral-bg: #292e40;
     --neutral-text: #c0c6d8;
 }
@@ -734,9 +712,7 @@ html[data-theme="escuro"] .user-avatar {
     color: var(--info-text);
 }
 
-/* =====================================
-   PÁGINA DE CONFIGURAÇÕES
-===================================== */
+
 
 .settings-main {
     max-width: 1500px;
@@ -856,7 +832,7 @@ html[data-theme="escuro"] .user-avatar {
 
 .settings-input:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(99, 91, 219, 0.10);
+    box-shadow: 0 0 0 3px rgba(0, 151, 178, 0.12);
 }
 
 .settings-file {
@@ -905,7 +881,7 @@ html[data-theme="escuro"] .user-avatar {
 
 .theme-option.selected {
     border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(99, 91, 219, 0.10);
+    box-shadow: 0 0 0 2px rgba(0, 151, 178, 0.12);
 }
 
 .theme-option input {
@@ -944,7 +920,7 @@ html[data-theme="escuro"] .user-avatar {
 
 .theme-preview-light i:first-child {
     width: 70%;
-    background: #7669ec;
+    background: #0097b2;
 }
 
 .theme-preview-dark {
@@ -1022,7 +998,7 @@ html[data-theme="escuro"] .user-avatar {
 }
 
 
-/* Identificação da permissão do usuário em cada projeto */
+
 .project-role-badge {
     display: inline-flex;
     align-items: center;

@@ -1,17 +1,13 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/notificacoes.php';
+require_once __DIR__ . '/../lib/database/connection.php';
+require_once __DIR__ . '/../lib/auth.php';
+require_once __DIR__ . '/../lib/notificacoes.php';
 
 exigirLogin();
 
 $usuarioId = (int) $_SESSION['usuario_id'];
 
-/*
-|--------------------------------------------------------------------------
-| Funções auxiliares
-|--------------------------------------------------------------------------
-*/
+
 
 function tarefasEscapar($valor): string
 {
@@ -31,11 +27,7 @@ function tarefasRedirecionar($projetoId, $mensagem = null, $tipo = 'sucesso'): v
     exit;
 }
 
-/*
-|--------------------------------------------------------------------------
-| Validação e permissões do projeto
-|--------------------------------------------------------------------------
-*/
+
 
 $idProjeto = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
@@ -93,18 +85,11 @@ $stmtGestoresProjeto = $pdo->prepare("
 $stmtGestoresProjeto->execute([$idProjeto]);
 $gestoresProjetoIds = array_map('intval', $stmtGestoresProjeto->fetchAll(PDO::FETCH_COLUMN));
 
-/*
- * Somente o criador e os gestores podem criar, editar e excluir tarefas,
- * além de convidar novos participantes.
- */
+
 $podeGerenciarTarefas = $ehCriador || $ehGestor;
 $podeConvidar = $podeGerenciarTarefas;
 
-/*
-|--------------------------------------------------------------------------
-| Dados auxiliares
-|--------------------------------------------------------------------------
-*/
+
 
 $stmtCategorias = $pdo->prepare("
     SELECT id, nome, cor
@@ -115,10 +100,7 @@ $stmtCategorias = $pdo->prepare("
 $stmtCategorias->execute([$idProjeto]);
 $categorias = $stmtCategorias->fetchAll(PDO::FETCH_ASSOC);
 
-/*
- * A equipe inclui o criador, gestores e participantes.
- * Participantes podem ser atribuídos como responsáveis por tarefas.
- */
+
 $stmtEquipe = $pdo->prepare("
     SELECT DISTINCT u.id, u.nome, u.email
     FROM usuarios u
@@ -141,11 +123,7 @@ $stmtEquipe->execute([
 ]);
 $equipe = $stmtEquipe->fetchAll(PDO::FETCH_ASSOC);
 
-/*
-|--------------------------------------------------------------------------
-| Processamento das ações
-|--------------------------------------------------------------------------
-*/
+
 
 $erro = null;
 
@@ -154,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $acao = (string) ($_POST['acao'] ?? '');
 
-    // Confirma novamente o vínculo do usuário com o projeto.
+    
     $stmtPermissao = $pdo->prepare("
         SELECT id
         FROM projetos
@@ -183,10 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Acesso negado.');
     }
 
-    /*
-     * Bloqueio no servidor: participantes não podem executar ações
-     * de criação, edição ou exclusão, mesmo enviando POST manualmente.
-     */
+    
     $acoesDeGerenciamento = ['criar', 'editar', 'excluir', 'convidar_participante', 'alterar_gestor'];
 
     if (in_array($acao, $acoesDeGerenciamento, true) && !$podeGerenciarTarefas) {
@@ -194,18 +169,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Somente o criador ou um gestor pode realizar esta ação.');
     }
 
-    // Somente o criador do projeto pode promover ou remover outros gestores.
+    
     if ($acao === 'alterar_gestor' && !$ehCriador) {
         http_response_code(403);
         exit('Somente o criador do projeto pode alterar a equipe de gestão.');
     }
 
     try {
-        /*
-        |--------------------------------------------------------------------------
-        | Criar convite de participante
-        |--------------------------------------------------------------------------
-        */
+        
 
         if ($acao === 'alterar_gestor') {
             $idMembro = filter_var($_POST['id_membro'] ?? null, FILTER_VALIDATE_INT);
@@ -365,8 +336,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $idConviteCriado = (int) $pdo->lastInsertId();
 
-            // A notificação interna só pode ser enviada se o e-mail já
-            // pertencer a uma conta cadastrada no TarefAi.
+            
+            
             $stmtUsuarioConvidado = $pdo->prepare("
                 SELECT id
                 FROM usuarios
@@ -389,7 +360,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
             }
 
-            $hostAtual = $_SERVER['HTTP_HOST'] ?? '';
+            $hostAtual = $_SERVER['DOCUMENT_ROOT'] ?? '';
 
             if (!preg_match('/^[a-zA-Z0-9.-]+(?::[0-9]{1,5})?$/', $hostAtual)) {
                 throw new Exception('Não foi possível montar o link público. Verifique a configuração do domínio.');
@@ -402,7 +373,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $_SESSION['convite_link_gerado'] =
                 $protocolo . '://' . $hostAtual
-                . '/TarefAi/aceitar_convite.php?token=' . $tokenConvite;
+                . '../aceitar_convite.php?token=' . $tokenConvite;
 
             $_SESSION['convite_email_gerado'] = $emailConvite;
 
@@ -412,11 +383,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Criar tarefa
-        |--------------------------------------------------------------------------
-        */
+        
 
         elseif ($acao === 'criar') {
             $nome = trim((string) ($_POST['nome'] ?? ''));
@@ -506,11 +473,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             tarefasRedirecionar($idProjeto, 'Tarefa cadastrada com sucesso!');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Editar tarefa
-        |--------------------------------------------------------------------------
-        */
+        
 
         elseif ($acao === 'editar') {
             $idTarefa = filter_var($_POST['id_tarefa'] ?? null, FILTER_VALIDATE_INT);
@@ -633,11 +596,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             tarefasRedirecionar($idProjeto, 'Tarefa atualizada com sucesso!');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Excluir tarefa
-        |--------------------------------------------------------------------------
-        */
+        
 
         elseif ($acao === 'excluir') {
             $idTarefa = filter_var($_POST['id_tarefa'] ?? null, FILTER_VALIDATE_INT);
@@ -660,15 +619,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             tarefasRedirecionar($idProjeto, 'Tarefa excluída com sucesso!');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Alternar conclusão da tarefa
-        |--------------------------------------------------------------------------
-        |
-        | Esta ação é permitida somente se o usuário atual estiver cadastrado
-        | como responsável pela tarefa. A regra também é aplicada no SQL,
-        | impedindo que um POST manual altere tarefas de terceiros.
-        */
+        
 
         elseif ($acao === 'alternar_status') {
             $idTarefa = filter_var($_POST['id_tarefa'] ?? null, FILTER_VALIDATE_INT);
@@ -677,8 +628,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception('Tarefa inválida.');
             }
 
-            // Recupera o estado anterior para notificar somente quando
-            // a tarefa passa de pendente para concluída.
+            
+            
             $stmtEstadoTarefa = $pdo->prepare("
                 SELECT nome, completo_em
                 FROM tarefas
@@ -707,9 +658,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$idTarefa, $idProjeto, $usuarioId]);
 
             if ($stmt->rowCount() > 0 && $estadoAnterior && $estadoAnterior['completo_em'] === null) {
-                // O criador e todos os gestores recebem a notificação.
-                // UNION evita notificações duplicadas caso alguém apareça
-                // em mais de um dos vínculos de gerenciamento.
+                
+                
+                
                 $stmtGestoresNotificacao = $pdo->prepare("
                     SELECT id_usuario_criador AS id_usuario
                     FROM projetos
@@ -780,11 +731,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-/*
-|--------------------------------------------------------------------------
-| Buscar tarefa para edição
-|--------------------------------------------------------------------------
-*/
+
 
 $tarefaEdicao = null;
 $responsaveisEdicao = [];
@@ -792,10 +739,7 @@ $categoriasEdicao = [];
 
 $idEditar = filter_input(INPUT_GET, 'editar', FILTER_VALIDATE_INT);
 
-/*
- * Participantes não recebem o formulário de edição. A validação abaixo
- * também impede acesso direto a projeto.php?id=X&editar=Y.
- */
+
 if ($idEditar && $idEditar > 0) {
     if (!$podeGerenciarTarefas) {
         http_response_code(403);
@@ -835,11 +779,7 @@ if ($idEditar && $idEditar > 0) {
     $categoriasEdicao = array_map('intval', array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'id_categoria'));
 }
 
-/*
-|--------------------------------------------------------------------------
-| Pesquisa, filtros e paginação
-|--------------------------------------------------------------------------
-*/
+
 
 $busca = trim((string) ($_GET['busca'] ?? ''));
 $filtroStatus = (string) ($_GET['status'] ?? 'todas');
@@ -950,11 +890,7 @@ $stmtTarefas = $pdo->prepare($sqlTarefas);
 $stmtTarefas->execute(array_merge([$usuarioId], $params));
 $tarefas = $stmtTarefas->fetchAll(PDO::FETCH_ASSOC);
 
-/*
-|--------------------------------------------------------------------------
-| Categorias de cada tarefa
-|--------------------------------------------------------------------------
-*/
+
 
 $categoriasPorTarefa = [];
 
@@ -977,11 +913,7 @@ if (!empty($tarefas)) {
     }
 }
 
-/*
-|--------------------------------------------------------------------------
-| Indicadores do projeto
-|--------------------------------------------------------------------------
-*/
+
 
 $stmt = $pdo->prepare("
     SELECT
@@ -998,11 +930,7 @@ $totalProjeto = (int) ($estatisticas['total'] ?? 0);
 $concluidasProjeto = (int) ($estatisticas['concluidas'] ?? 0);
 $pendentesProjeto = (int) ($estatisticas['pendentes'] ?? 0);
 
-/*
-|--------------------------------------------------------------------------
-| Mensagens e dados da interface
-|--------------------------------------------------------------------------
-*/
+
 
 $mensagem = (string) ($_GET['mensagem'] ?? '');
 $tipoMensagem = (string) ($_GET['tipo'] ?? 'sucesso');
@@ -1482,7 +1410,7 @@ unset($_SESSION['convite_link_gerado'], $_SESSION['convite_email_gerado']);
 <section class="dashboard-container">
 
     <?php
-        require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php';
+        require_once __DIR__ . '/../components/sidebar.php';
     ?>
 
     <main class="main-content">

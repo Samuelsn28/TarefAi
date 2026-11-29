@@ -1,7 +1,7 @@
 <?php
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
+require_once __DIR__  . '/../lib/database/connection.php';
+require_once __DIR__  . '/../lib/auth.php';
 
 exigirLogin();
 
@@ -54,10 +54,7 @@ if (!$projetoFiltro || $projetoFiltro < 1) {
     $projetoFiltro = null;
 }
 
-/*
- * Um projeto é visível quando o usuário é seu criador, gestor ou participante.
- * O perfil admin não concede acesso automático a projetos.
- */
+
 $sqlProjetos = "
     SELECT DISTINCT p.id, p.nome
     FROM projetos p
@@ -138,7 +135,7 @@ if ($projetoFiltro !== null) {
 
 $whereSql = implode(' AND ', $condicoes);
 
-/* Indicadores gerais, considerando todos os projetos visíveis. */
+
 $sqlIndicadores = "
     SELECT
         COUNT(*) AS total,
@@ -174,7 +171,7 @@ $totalTarefas = (int) ($indicadores['total'] ?? 0);
 $totalConcluidas = (int) ($indicadores['concluidas'] ?? 0);
 $totalPendentes = (int) ($indicadores['pendentes'] ?? 0);
 
-/* Contagem da listagem filtrada para calcular a paginação. */
+
 $sqlContagem = "
     SELECT COUNT(*)
     FROM tarefas t
@@ -190,7 +187,7 @@ $totalPaginas = max(1, (int) ceil($totalFiltrado / $limite));
 $pagina = min($pagina, $totalPaginas);
 $offset = ($pagina - 1) * $limite;
 
-/* Tarefas dos projetos aos quais o usuário pertence. */
+
 $sqlTarefas = "
     SELECT
         t.id,
@@ -496,38 +493,38 @@ $ultimoItem = min($offset + $limite, $totalFiltrado);
     </style>
 </head>
 <body>
-<div class="dashboard-container">
+<section class="dashboard-container">
     <?php
-        require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php';
+        require_once __DIR__ . '/../components/sidebar.php';
     ?>
 
     <main class="main-content">
 
         <section class="content tarefas-page">
-            <div class="tarefas-header">
-                <div>
+            <section class="tarefas-header">
+                <section>
                     <h1>Tarefas</h1>
                     <p>Visualize as tarefas dos projetos dos quais você participa.</p>
-                </div>
-            </div>
+                </section>
+            </section>
 
-            <div class="tarefas-indicadores">
-                <div class="tarefa-indicador">
+            <section class="tarefas-indicadores">
+                <section class="tarefa-indicador">
                     <span>Total de tarefas</span>
                     <strong><?= $totalTarefas ?></strong>
-                </div>
-                <div class="tarefa-indicador">
+                </section>
+                <section class="tarefa-indicador">
                     <span>Pendentes</span>
                     <strong><?= $totalPendentes ?></strong>
-                </div>
-                <div class="tarefa-indicador">
+                </section>
+                <section class="tarefa-indicador">
                     <span>Concluídas</span>
                     <strong><?= $totalConcluidas ?></strong>
-                </div>
-            </div>
+                </section>
+            </section>
 
             <form method="GET" action="tarefas.php" class="tarefas-filtros">
-                <div class="tarefas-campo">
+                <section class="tarefas-campo">
                     <label for="busca">Pesquisar</label>
                     <input
                         type="search"
@@ -536,9 +533,9 @@ $ultimoItem = min($offset + $limite, $totalFiltrado);
                         value="<?= tarefasEscapar($busca) ?>"
                         placeholder="Nome da tarefa ou projeto"
                     >
-                </div>
+                </section>
 
-                <div class="tarefas-campo">
+                <section class="tarefas-campo">
                     <label for="projeto">Projeto</label>
                     <select id="projeto" name="projeto">
                         <option value="">Todos os projetos</option>
@@ -551,24 +548,24 @@ $ultimoItem = min($offset + $limite, $totalFiltrado);
                             </option>
                         <?php endforeach; ?>
                     </select>
-                </div>
+                </section>
 
-                <div class="tarefas-campo">
+                <section class="tarefas-campo">
                     <label for="status">Status</label>
                     <select id="status" name="status">
                         <option value="todas" <?= $status === 'todas' ? 'selected' : '' ?>>Todos</option>
                         <option value="pendentes" <?= $status === 'pendentes' ? 'selected' : '' ?>>Pendentes</option>
                         <option value="concluidas" <?= $status === 'concluidas' ? 'selected' : '' ?>>Concluídas</option>
                     </select>
-                </div>
+                </section>
 
                 <button type="submit" class="tarefas-botao">Filtrar</button>
                 <a href="tarefas.php" class="tarefas-botao tarefas-botao-secundario">Limpar</a>
             </form>
 
-            <div class="tarefas-tabela-container">
+            <section class="tarefas-tabela-container">
                 <?php if (empty($tarefas)): ?>
-                    <div class="tarefas-vazio">
+                    <section class="tarefas-vazio">
                         <strong>Nenhuma tarefa encontrada</strong>
                         <p>
                             <?php if ($busca !== '' || $status !== 'todas' || $projetoFiltro !== null): ?>
@@ -577,7 +574,7 @@ $ultimoItem = min($offset + $limite, $totalFiltrado);
                                 Os projetos dos quais você participa ainda não possuem tarefas.
                             <?php endif; ?>
                         </p>
-                    </div>
+                    </section>
                 <?php else: ?>
                     <table class="tarefas-tabela">
                         <thead>
@@ -624,9 +621,9 @@ $ultimoItem = min($offset + $limite, $totalFiltrado);
                         </tbody>
                     </table>
                 <?php endif; ?>
-            </div>
+            </section>
 
-            <div class="tarefas-rodape">
+            <section class="tarefas-rodape">
                 <span>
                     Exibindo <?= $primeiroItem ?>–<?= $ultimoItem ?>
                     de <?= $totalFiltrado ?> tarefa(s)
@@ -656,9 +653,9 @@ $ultimoItem = min($offset + $limite, $totalFiltrado);
                         <?php endif; ?>
                     </nav>
                 <?php endif; ?>
-            </div>
+            </section>
         </section>
     </main>
-</div>
+</section>
 </body>
 </html>

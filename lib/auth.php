@@ -8,6 +8,23 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+
+if (!defined('APP_BASE_URL')) {
+    $authScriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $authScriptDirectory = dirname($authScriptName);
+
+    
+    
+    if (basename($authScriptDirectory) === 'pages') {
+        $authBaseDirectory = dirname($authScriptDirectory);
+    } else {
+        $authBaseDirectory = $authScriptDirectory;
+    }
+
+    $authBaseDirectory = '/' . trim($authBaseDirectory, '/');
+    define('APP_BASE_URL', $authBaseDirectory === '/' ? '' : $authBaseDirectory);
+}
+
 function verificarCSRF(): void
 {
     $token = $_POST['csrf_token'] ?? '';
@@ -46,7 +63,7 @@ function authEncerrarSessao(): void
 function exigirLogin(): void
 {
     if (empty($_SESSION['usuario_id'])) {
-        header('Location: /TarefAi/pages/login.php');
+        header('Location: ' . APP_BASE_URL . '/pages/login.php');
         exit;
     }
 
@@ -58,9 +75,9 @@ function exigirLogin(): void
     }
 
     try {
-        // Revalida o papel e o status em cada requisição protegida.
-        // Assim, bloqueios e remoções de privilégios passam a valer
-        // também para sessões que já estavam abertas.
+        
+        
+        
         $stmt = $pdo->prepare("
             SELECT role, status
             FROM usuarios
@@ -77,7 +94,8 @@ function exigirLogin(): void
 
     if (!$usuarioAtual || $usuarioAtual['status'] !== 'ativo') {
         authEncerrarSessao();
-        header('Location: /TarefAi/pages/login.php?bloqueada=1');
+
+        header('Location: ' . APP_BASE_URL . '/pages/login.php?bloqueada=1');
         exit;
     }
 

@@ -1,22 +1,22 @@
 
 <?php
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
+require_once __DIR__  . '/../lib/database/connection.php';
+require_once __DIR__  . '/../lib/auth.php';
 
 exigirLogin();
 
-// =============================================
-// DADOS DO USUÁRIO
-// =============================================
+
+
+
 
 $usuarioId = (int) $_SESSION['usuario_id'];
 $nomeUsuario = $_SESSION['nome'] ?? 'Usuário';
 $isAdmin = (($_SESSION['role'] ?? '') === 'admin');
 
-// =============================================
-// FUNÇÕES AUXILIARES
-// =============================================
+
+
+
 
 function escapar($valor): string
 {
@@ -30,11 +30,11 @@ function tamanhoTexto(string $texto): int
         : strlen($texto);
 }
 
-// =============================================
-// FILTROS DE ACESSO E PERMISSÕES
-// =============================================
 
-// Visibilidade: criador, gestor ou participante.
+
+
+
+
 $filtroProjetos = "(
     p.id_usuario_criador = ?
     OR EXISTS (
@@ -57,7 +57,7 @@ $parametrosAcesso = [
     $usuarioId
 ];
 
-// Permissões de gerenciamento: somente criador ou gestor.
+
 $filtroGerenciamento = "(
     p.id_usuario_criador = ?
     OR EXISTS (
@@ -73,9 +73,9 @@ $parametrosGerenciamento = [
     $usuarioId
 ];
 
-// =============================================
-// VARIÁVEIS INICIAIS
-// =============================================
+
+
+
 
 $erro = '';
 $sucesso = '';
@@ -93,9 +93,9 @@ $totalPaginas = 1;
 $offset = 0;
 $projetos = [];
 
-// =============================================
-// MENSAGENS DE SUCESSO
-// =============================================
+
+
+
 
 if (isset($_GET['sucesso'])) {
     $mensagens = [
@@ -107,18 +107,18 @@ if (isset($_GET['sucesso'])) {
     $sucesso = $mensagens[$_GET['sucesso']] ?? '';
 }
 
-// =============================================
-// PROCESSAMENTO DE FORMULÁRIOS
-// =============================================
+
+
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificarCSRF();
 
     $acao = $_POST['acao'] ?? '';
 
-    // =========================================
-    // CRIAR PROJETO
-    // =========================================
+    
+    
+    
 
     if ($acao === 'criar') {
         $nome = trim((string) ($_POST['nome'] ?? ''));
@@ -142,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $idNovoProjeto = (int) $pdo->lastInsertId();
 
-                // O criador também é registrado como participante do projeto.
+                
                 $stmtParticipante = $pdo->prepare(
                     'INSERT INTO participantes_projeto (id_usuario, id_projeto)
                      VALUES (?, ?)'
@@ -170,9 +170,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-    // =========================================
-    // EDITAR OU EXCLUIR PROJETO
-    // =========================================
+    
+    
+    
 
     } elseif ($acao === 'editar' || $acao === 'excluir') {
         $idProjeto = filter_var(
@@ -184,7 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erro = 'Projeto inválido.';
         } else {
             try {
-                // Verifica se o usuário pode gerenciar o projeto.
+                
                 $stmt = $pdo->prepare(
                     "SELECT p.id, p.id_usuario_criador
                      FROM projetos p
@@ -213,9 +213,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ) {
                     $erro = 'Somente o criador do projeto pode excluí-lo.';
 
-                // =================================
-                // EDITAR PROJETO
-                // =================================
+                
+                
+                
 
                 } elseif ($acao === 'editar') {
                     $nome = trim((string) ($_POST['nome'] ?? ''));
@@ -244,9 +244,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         exit;
                     }
 
-                // =================================
-                // EXCLUIR PROJETO
-                // =================================
+                
+                
+                
 
                 } else {
                     $stmtNotificacoes = $pdo->prepare("
@@ -277,9 +277,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// =============================================
-// CARREGAR PROJETO PARA EDIÇÃO
-// =============================================
+
+
+
 
 if (isset($_GET['editar']) && !$projetoEdicao) {
     $idEditar = filter_var(
@@ -320,9 +320,9 @@ if (isset($_GET['editar']) && !$projetoEdicao) {
     }
 }
 
-// =============================================
-// BUSCAR E LISTAR PROJETOS
-// =============================================
+
+
+
 
 try {
     $filtroBusca = '';
@@ -334,9 +334,9 @@ try {
         $parametrosConsulta[] = '%' . $busca . '%';
     }
 
-    // =========================================
-    // CONTAR PROJETOS
-    // =========================================
+    
+    
+    
 
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
@@ -349,9 +349,9 @@ try {
 
     $totalProjetos = (int) $stmt->fetchColumn();
 
-    // =========================================
-    // PAGINAÇÃO
-    // =========================================
+    
+    
+    
 
     $totalPaginas = max(
         1,
@@ -362,9 +362,9 @@ try {
 
     $offset = ($pagina - 1) * $limite;
 
-    // =========================================
-    // CONSULTA DOS PROJETOS
-    // =========================================
+    
+    
+    
 
     $sql = "SELECT
                 p.id,
@@ -416,9 +416,9 @@ try {
     $projetos = [];
 }
 
-// =============================================
-// TOKEN CSRF
-// =============================================
+
+
+
 
 $csrfToken = $_SESSION['csrf_token'] ?? '';
 
@@ -500,7 +500,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
         .project-form input:focus,
         .search-form input:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 91, 219, .1);
+            box-shadow: 0 0 0 3px rgba(0, 151, 178, .12);
         }
 
         .form-actions,
@@ -740,72 +740,62 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
 <body>
 
-<div class="dashboard-container">
+<section class="dashboard-container">
 
-    <!-- =====================================
-         BARRA LATERAL
-    ====================================== -->
+    
 
     <?php
-        require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php';
+        require_once __DIR__  . '/../components/sidebar.php';
     ?>
 
-    <!-- =====================================
-         CONTEÚDO PRINCIPAL
-    ====================================== -->
+    
 
     <main class="main-content">
 
-        <!-- CABEÇALHO -->
+        
 
         <header class="topbar">
 
-            <div>
+            <section>
                 <span class="topbar-label">GERENCIAMENTO</span>
                 <h1>Projetos</h1>
-            </div>
+            </section>
 
         </header>
 
-        <!-- =================================
-             TÍTULO DA PÁGINA
-        ================================== -->
+        
 
         <section class="projects-toolbar">
 
-            <div>
+            <section>
                 <h2>Seus projetos</h2>
 
                 <p>
                     Projetos que você criou, gerencia ou dos quais participa.
                 </p>
-            </div>
+            </section>
 
         </section>
 
-        <!-- =================================
-             MENSAGENS
-        ================================== -->
+        
 
         <?php if ($sucesso): ?>
 
-            <div class="alert-success">
+            <section class="alert-success">
                 <?= escapar($sucesso) ?>
-            </div>
+            </section>
 
         <?php endif; ?>
 
         <?php if ($erro): ?>
 
-            <div class="alert-error">
+            <section class="alert-error">
                 <?= escapar($erro) ?>
-            </div>
+            </section>
 
         <?php endif; ?>
 
-        <!-- =================================
-             FORMULÁRIO DE PROJETO
-        ================================== -->
+        
 
         <section class="project-form-card" id="formulario">
 
@@ -837,7 +827,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
                 <?php endif; ?>
 
-                <div class="form-group">
+                <section class="form-group">
 
                     <label for="nome">Nome do projeto</label>
 
@@ -851,9 +841,9 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                         required
                     >
 
-                </div>
+                </section>
 
-                <div class="form-actions">
+                <section class="form-actions">
 
                     <button type="submit" class="btn-submit">
                         <?= $projetoEdicao ? 'Salvar alterações' : 'Cadastrar projeto' ?>
@@ -867,31 +857,29 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
                     <?php endif; ?>
 
-                </div>
+                </section>
 
             </form>
 
         </section>
 
-        <!-- =================================
-             LISTAGEM DE PROJETOS
-        ================================== -->
+        
 
         <section class="content-card">
 
-            <div class="card-header">
+            <section class="card-header">
 
-                <div>
+                <section>
                     <h3>Projetos cadastrados</h3>
 
                     <p>
                         <?= $totalProjetos ?> projeto(s) encontrado(s).
                     </p>
-                </div>
+                </section>
 
-            </div>
+            </section>
 
-            <!-- PESQUISA -->
+            
 
             <form method="GET" class="search-form">
 
@@ -916,9 +904,9 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
             </form>
 
-            <!-- TABELA -->
+            
 
-            <div class="projects-table-wrapper">
+            <section class="projects-table-wrapper">
 
                 <table class="projects-table">
 
@@ -937,7 +925,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                             <tr>
                                 <td colspan="3">
 
-                                    <div class="empty-state">
+                                    <section class="empty-state">
 
                                         <span>▣</span>
 
@@ -947,7 +935,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                                                 : 'Nenhum projeto cadastrado.' ?>
                                         </p>
 
-                                    </div>
+                                    </section>
 
                                 </td>
                             </tr>
@@ -962,17 +950,17 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
                                 <tr>
 
-                                    <!-- NOME DO PROJETO -->
+                                    
 
                                     <td>
 
-                                        <div class="project-name">
+                                        <section class="project-name">
 
-                                            <div class="project-name-icon">
+                                            <section class="project-name-icon">
                                                 ▣
-                                            </div>
+                                            </section>
 
-                                            <div>
+                                            <section>
 
                                                 <strong>
                                                     <?= escapar($projeto['nome']) ?>
@@ -992,23 +980,23 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
                                                     <?php endif; ?>
                                                 </span>
 
-                                            </div>
+                                            </section>
 
-                                        </div>
+                                        </section>
 
                                     </td>
 
-                                    <!-- TOTAL DE TAREFAS -->
+                                    
 
                                     <td>
                                         <?= $totalTarefasProjeto ?> tarefa(s)
                                     </td>
 
-                                    <!-- AÇÕES -->
+                                    
 
                                     <td>
 
-                                        <div class="project-actions">
+                                        <section class="project-actions">
 
                                             <a
                                                 href="projeto.php?id=<?= (int) $projeto['id'] ?>"
@@ -1069,7 +1057,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
                                             <?php endif; ?>
 
-                                        </div>
+                                        </section>
 
                                     </td>
 
@@ -1083,15 +1071,13 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
                 </table>
 
-            </div>
+            </section>
 
-            <!-- =================================
-                 PAGINAÇÃO
-            ================================== -->
+            
 
             <?php if ($totalPaginas > 1): ?>
 
-                <div class="pagination">
+                <section class="pagination">
 
                     <?php if ($pagina > 1): ?>
 
@@ -1139,11 +1125,11 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
                     <?php endif; ?>
 
-                </div>
+                </section>
 
             <?php endif; ?>
 
-            <!-- INFORMAÇÕES DA PAGINAÇÃO -->
+            
 
             <p class="pagination-info">
 
@@ -1167,9 +1153,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
         </section>
 
-        <!-- =================================
-             RODAPÉ
-        ================================== -->
+        
 
         <footer class="dashboard-footer">
 
@@ -1185,7 +1169,7 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
 
     </main>
 
-</div>
+</section>
 
 </body>
 </html>

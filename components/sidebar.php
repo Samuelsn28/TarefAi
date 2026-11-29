@@ -5,7 +5,7 @@ $sidebarNomeUsuario = $_SESSION['nome'] ?? 'Usuário';
 $sidebarTema = in_array(($_SESSION['tema'] ?? 'claro'), ['claro', 'escuro'], true) ? $_SESSION['tema'] : 'claro';
 $sidebarFotoPerfil = $_SESSION['foto_perfil'] ?? null;
 
-// Atualiza preferências de sessões iniciadas antes da instalação das configurações.
+
 if (isset($pdo) && $pdo instanceof PDO && (!array_key_exists('tema', $_SESSION) || !array_key_exists('foto_perfil', $_SESSION))) {
     try {
         $stmtPreferenciasSidebar = $pdo->prepare('SELECT tema, foto_perfil FROM usuarios WHERE id = ? LIMIT 1');
@@ -19,13 +19,12 @@ if (isset($pdo) && $pdo instanceof PDO && (!array_key_exists('tema', $_SESSION) 
             $sidebarFotoPerfil = $_SESSION['foto_perfil'];
         }
     } catch (Throwable $e) {
-        // Mantém a navegação disponível caso a migração ainda não tenha sido executada.
+        
     }
 }
 
 $sidebarIsAdmin = (($_SESSION['role'] ?? '') === 'admin');
 $sidebarTotalProjetosGerenciados = 0;
-$sidebarNomePlataforma = 'TarefAí';
 
 if (isset($pdo) && $pdo instanceof PDO) {
     try {
@@ -43,18 +42,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
             (int) ($_SESSION['usuario_id'] ?? 0)
         ]);
         $sidebarTotalProjetosGerenciados = (int) $stmtSidebarGestao->fetchColumn();
-
-        $stmtSidebarNome = $pdo->prepare("
-            SELECT valor FROM configuracoes_plataforma
-            WHERE chave = 'nome_plataforma' LIMIT 1
-        ");
-        $stmtSidebarNome->execute();
-        $nomePlataformaBanco = $stmtSidebarNome->fetchColumn();
-        if ($nomePlataformaBanco !== false && trim((string) $nomePlataformaBanco) !== '') {
-            $sidebarNomePlataforma = (string) $nomePlataformaBanco;
-        }
     } catch (Throwable $e) {
-        // A sidebar permanece disponível se a migração administrativa estiver pendente.
+        
     }
 }
 
@@ -80,14 +69,14 @@ if (isset($pdo) && $pdo instanceof PDO) {
         $sidebarNotificacoesNaoLidas = (int) $stmtSidebarNotificacoes->fetchColumn();
 
     } catch (Throwable $e) {
-        // Mantém o menu funcional caso a tabela ainda não tenha sido criada.
+        
         $sidebarNotificacoesNaoLidas = 0;
     }
 }
 
-// =============================================
-// IDENTIFICAÇÃO DA PÁGINA ATUAL
-// =============================================
+
+
+
 
 $sidebarArquivoAtual = basename($_SERVER['SCRIPT_NAME'] ?? '');
 
@@ -107,9 +96,9 @@ $sidebarPaginaAtiva = match ($sidebarArquivoAtual) {
     default => '',
 };
 
-// =============================================
-// FUNÇÕES AUXILIARES DO COMPONENTE
-// =============================================
+
+
+
 
 if (!function_exists('sidebarEscapar')) {
     function sidebarEscapar($valor): string
@@ -138,16 +127,17 @@ $sidebarPrimeiraLetra = function_exists('mb_strtoupper')
         min-width: 250px;
 
         height: 100vh;
+        height: 100dvh;
         max-height: 100vh;
+        max-height: 100dvh;
 
-        /* Mantém a sidebar visível durante o scroll */
+        /* Mantém a estrutura interna sem permitir sobreposição. */
         position: sticky;
         top: 0;
         align-self: flex-start;
 
-        /* Permite rolagem própria se necessário */
-        overflow-x: hidden;
-        overflow-y: auto;
+        /* A navegação terá rolagem própria; a área do usuário permanece visível. */
+        overflow: hidden;
 
         background: var(--white);
         border-right: 1px solid var(--border);
@@ -173,7 +163,7 @@ $sidebarPrimeiraLetra = function_exists('mb_strtoupper')
         gap: 12px;
 
         padding: 0 12px;
-        margin-bottom: 48px;
+        margin-bottom: 32px;
 
         font-size: 23px;
         font-weight: 800;
@@ -183,20 +173,12 @@ $sidebarPrimeiraLetra = function_exists('mb_strtoupper')
     }
 
     .brand-logo {
-        width: 39px;
-        height: 39px;
-        min-width: 39px;
-
-        border-radius: 12px;
-        background: linear-gradient(135deg, #7669ec, #5148c7);
-
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        color: #ffffff;
-        font-size: 22px;
-        font-weight: bold;
+        display: block;
+        width: 124px;
+        height: 98px;
+        max-width: 100%;
+        object-fit: contain;
+        flex: 0 0 auto;
     }
 
     /* =====================================
@@ -208,10 +190,14 @@ $sidebarPrimeiraLetra = function_exists('mb_strtoupper')
         flex-direction: column;
         gap: 8px;
 
-        flex: 1;
+        flex: 1 1 auto;
         min-height: 0;
 
-        overflow: visible;
+        /* Se os itens não couberem, somente o menu rola. */
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
     }
 
     .nav-label {
@@ -294,11 +280,14 @@ $sidebarPrimeiraLetra = function_exists('mb_strtoupper')
 
     .sidebar-bottom {
         margin-top: auto;
-        padding-top: 25px;
+        padding-top: 18px;
 
         border-top: 1px solid var(--border);
 
-        flex-shrink: 0;
+        /* Não permite que o menu invada a área do usuário. */
+        flex: 0 0 auto;
+        position: relative;
+        z-index: 1;
     }
 
     .sidebar-user-link {
@@ -400,8 +389,9 @@ $sidebarPrimeiraLetra = function_exists('mb_strtoupper')
             margin-bottom: 35px;
         }
 
-        .sidebar-brand > span {
-            display: none;
+        .brand-logo {
+            width: 82px;
+            height: 65px;
         }
 
         .nav-label {
@@ -445,17 +435,17 @@ $sidebarPrimeiraLetra = function_exists('mb_strtoupper')
     }
 </style>
 
-<!-- =====================================
-     MENU LATERAL
-====================================== -->
+
 
 <aside class="sidebar">
 
     <section class="sidebar-brand">
 
-        <section class="brand-logo">T</section>
-
-        <span><?= sidebarEscapar($sidebarNomePlataforma) ?></span>
+        <img
+            src="<?= htmlspecialchars((defined('APP_BASE_URL') ? APP_BASE_URL : '') . '/assets/logo.png', ENT_QUOTES, 'UTF-8') ?>"
+            alt="TarefAí"
+            class="brand-logo"
+        >
 
     </section>
 
@@ -567,7 +557,7 @@ $sidebarPrimeiraLetra = function_exists('mb_strtoupper')
 
     </nav>
 
-    <!-- USUÁRIO E LOGOUT -->
+    
 
     <section class="sidebar-bottom">
 

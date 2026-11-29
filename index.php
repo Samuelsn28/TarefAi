@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/lib/auth.php';
 
-// Usuários autenticados seguem diretamente para o painel.
+
 if (!empty($_SESSION['usuario_id'])) {
     header('Location: pages/dashboard.php');
     exit;
@@ -23,7 +23,7 @@ if (!empty($_SESSION['usuario_id'])) {
 <header class="site-header">
     <nav class="nav container" aria-label="Navegação principal">
         <a class="brand" href="index.php" aria-label="TarefAí - início">
-            <span class="brand-mark">T</span><span>Taref<span class="brand-ai">Aí</span></span>
+            <img src="assets/logo.png" alt="TarefAí" class="brand-logo-image">
         </a>
         <section class="nav-links">
             <a href="#recursos">Recursos</a>
@@ -59,7 +59,7 @@ if (!empty($_SESSION['usuario_id'])) {
                 </section>
                 <section class="preview-content">
                     <section class="preview-sidebar">
-                        <section class="mini-logo">T</section>
+                        <img src="assets/logo.png" alt="TarefAí" class="mini-logo">
                         <section class="side-line active"></section><section class="side-line"></section><section class="side-line"></section><section class="side-line short"></section>
                         <section class="side-bottom"></section>
                     </section>
@@ -153,7 +153,7 @@ if (!empty($_SESSION['usuario_id'])) {
 
 <footer class="site-footer">
     <section class="container footer-inner">
-        <a class="brand footer-brand" href="index.php"><span class="brand-mark">T</span><span>Taref<span class="brand-ai">Aí</span></span></a>
+        <a class="brand footer-brand" href="index.php"><img src="assets/logo.png" alt="TarefAí" class="brand-logo-image"></a>
         <span>Organize ideias. Faça acontecer.</span>
         <span>© <?= date('Y') ?> TarefAí</span>
     </section>

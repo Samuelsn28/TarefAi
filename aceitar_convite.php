@@ -1,6 +1,6 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
+require_once __DIR__ . '/lib/database/connection.php';
+require_once __DIR__ . '/lib/auth.php';
 
 exigirLogin();
 
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $pdo->beginTransaction();
 
-        // Bloqueia o convite durante a aceitação para evitar uso simultâneo.
+        
         $stmtLock = $pdo->prepare("SELECT id, id_projeto, email, status, expira_em FROM convites_projeto WHERE id = ? FOR UPDATE");
         $stmtLock->execute([$convite['id']]);
         $conviteAtual = $stmtLock->fetch();
@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $pdo->prepare("UPDATE convites_projeto SET status = 'aceito', aceito_em = NOW() WHERE id = ?")->execute([$convite['id']]);
 
-        // Ao aceitar, a notificação correspondente deixa de estar pendente.
+        
         $pdo->prepare("
             UPDATE notificacoes
             SET lida_em = NOW()
@@ -119,26 +119,61 @@ $csrfToken = $_SESSION['csrf_token'] ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aceitar convite - TarefAí</title>
-    <link rel="stylesheet" href="/TarefAi/css/geral.css">
+    <link rel="stylesheet" href="css/geral.css">
     <style>
-        body{min-height:100vh;display:grid;place-items:center;background:#f1f5f9;padding:20px}
-        .convite-box{width:min(100%,520px);background:#fff;padding:32px;border-radius:16px;box-shadow:0 8px 30px rgba(15,23,42,.08)}
-        .convite-box h1{margin:0 0 12px;color:#0f172a}.convite-box p{color:#64748b;line-height:1.6}
-        .convite-box .btn{display:inline-block;margin-top:12px}.alert{padding:12px 14px;border-radius:8px;margin:14px 0}.alert-error{background:#fee2e2;color:#991b1b}.alert-success{background:#dcfce7;color:#166534}
+        body{
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f1f5f9;
+            padding: 20px
+        }
+        .convite-box{
+            width: min(100%,520px);
+            background: #fff;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(15,23,42,.08)
+        }
+        .convite-box h1{
+            margin: 0 0 12px;
+            color: #0f172a
+        }
+        .convite-box p{
+            color: #64748b;
+            line-height: 1.6
+        }
+        .convite-box .btn{
+            display: inline-block;
+            margin-top: 12px
+        }
+        .alert{
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin: 14px 0
+        }
+        .alert-error{
+            background: #fee2e2;
+            color: #991b1b
+        }
+        .alert-success{
+            background: #dcfce7;
+            color: #166534
+        }
     </style>
 </head>
 <body>
     <main class="convite-box">
         <?php if ($sucesso): ?>
             <h1>Convite aceito!</h1>
-            <div class="alert alert-success">Você agora participa do projeto <strong><?= conviteEscapar($convite['nome_projeto']) ?></strong> como participante.</div>
+            <section class="alert alert-success">Você agora participa do projeto <strong><?= conviteEscapar($convite['nome_projeto']) ?></strong> como participante.</section>
             <p>Você não recebeu permissões de gestor.</p>
-            <a class="btn btn-primary" href="/TarefAi/pages/dashboard.php">Ir para o painel</a>
+            <a class="btn btn-primary" href="pages/dashboard.php">Ir para o painel</a>
         <?php else: ?>
             <h1>Convite para participar</h1>
             <p>Você foi convidado(a) para participar do projeto <strong><?= conviteEscapar($convite['nome_projeto']) ?></strong> com o e-mail <strong><?= conviteEscapar($convite['email']) ?></strong>.</p>
             <p>Ao aceitar, você entrará como participante, sem permissões de gestor.</p>
-            <?php if ($erro): ?><div class="alert alert-error"><?= conviteEscapar($erro) ?></div><?php endif; ?>
+            <?php if ($erro): ?><section class="alert alert-error"><?= conviteEscapar($erro) ?></section><?php endif; ?>
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="<?= conviteEscapar($csrfToken) ?>">
                 <input type="hidden" name="token" value="<?= conviteEscapar($token) ?>">

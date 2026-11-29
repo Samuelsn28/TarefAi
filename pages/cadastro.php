@@ -1,6 +1,6 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
+require_once __DIR__ . '/../lib/database/connection.php';
+require_once __DIR__ . '/../lib/auth.php';
 
 if (!empty($_SESSION['usuario_id'])) {
     header('Location: dashboard.php');
@@ -20,7 +20,7 @@ try {
         $cadastrosAbertos = ((string) $valorCadastroConfig === '1');
     }
 } catch (Throwable $e) {
-    // Antes da migração administrativa, o comportamento permanece aberto.
+    
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erro = 'As senhas não coincidem.';
     } else {
         try {
-            // Impede duas primeiras contas simultâneas.
+            
             $lock = $pdo->query(
 			    "SELECT GET_LOCK('tarefai_primeiro_admin', 10)"
 			)->fetchColumn();
@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Criar conta | TarefAí</title>
 
     <link rel="stylesheet" href="../css/geral.css">
-    <script src="../scripts/js/auth.js" defer></script>
+    <script src="../scripts/auth.js" defer></script>
 </head>
 
 <body class="auth-page">
@@ -139,9 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <main class="auth-container">
 
     <section class="auth-brand">
-        <section class="brand-logo">T</section>
 
-        <h1>TarefAí</h1>
 
         <p>
             Organize seus projetos,

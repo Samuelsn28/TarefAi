@@ -1,7 +1,7 @@
-/* Página pública do TarefAi */
+
 :root {
-    --purple: #6558e8;
-    --purple-dark: #5145c9;
+    --purple: #0097b2;
+    --purple-dark: #007d94;
     --ink: #20213a;
     --muted: #777990;
     --line: #e9e9f2;
@@ -62,16 +62,11 @@ a {
     letter-spacing: -1px
 }
 
-.brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
-    display: grid;
-    place-items: center;
-    color: #fff;
-    background: linear-gradient(145deg, #8075f5, #5548d3);
-    font-size: 20px;
-    box-shadow: 0 6px 15px #6558e833
+.brand-logo-image {
+    display: block;
+    width: 112px;
+    height: 78px;
+    object-fit: contain;
 }
 
 .brand-ai {
@@ -114,14 +109,14 @@ a {
     color: #fff;
     font-size: 13px;
     font-weight: 700;
-    box-shadow: 0 8px 20px #6558e82e;
+    box-shadow: 0 8px 20px #0097b22e;
     transition: .2s
 }
 
 .button:hover {
     background: var(--purple-dark);
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px #6558e844
+    box-shadow: 0 12px 24px #0097b244
 }
 
 .button-small {
@@ -159,9 +154,9 @@ a {
 .eyebrow-dot {
     width: 7px;
     height: 7px;
-    background: #8a80f5;
+    background: #32aec2;
     border-radius: 50%;
-    box-shadow: 0 0 0 4px #8a80f51c
+    box-shadow: 0 0 0 4px #32aec21c
 }
 
 .hero h1,
@@ -237,7 +232,7 @@ a {
     width: 420px;
     height: 420px;
     border-radius: 50%;
-    background: radial-gradient(circle, #e8e5ff 0%, #f5f3ff 48%, transparent 72%);
+    background: radial-gradient(circle, #e8e5ff 0%, #eaf7f8 48%, transparent 72%);
     filter: blur(5px)
 }
 
@@ -296,8 +291,8 @@ a {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: #eeeaff;
-    color: #6558e8;
+    background: #e6f5f7;
+    color: #0097b2;
     font-weight: 700
 }
 
@@ -308,7 +303,7 @@ a {
 
 .preview-sidebar {
     width: 58px;
-    background: #fafaff;
+    background: #f5fbfc;
     border-right: 1px solid #f0eff6;
     display: flex;
     align-items: center;
@@ -318,14 +313,10 @@ a {
 }
 
 .mini-logo {
-    width: 25px;
-    height: 25px;
-    border-radius: 8px;
-    background: #6558e8;
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font: 800 14px Manrope;
+    display: block;
+    width: 42px;
+    height: 34px;
+    object-fit: contain;
     margin-bottom: 8px
 }
 
@@ -462,8 +453,8 @@ a {
 }
 
 .purple-bg {
-    background: #f0edff;
-    color: #7569e8
+    background: #e6f5f7;
+    color: #0097b2
 }
 
 .blue-bg {
@@ -476,7 +467,7 @@ a {
     color: #e99b68
 }
 
-.project-row div {
+.project-row section {
     min-width: 0;
     flex: 1
 }
@@ -520,7 +511,7 @@ a {
 }
 
 .task-row i.checked {
-    background: #6d61e8;
+    background: #0097b2;
     color: white;
     border: 0;
     font-size: 8px;
@@ -542,7 +533,7 @@ a {
 }
 
 .progress-label b {
-    color: #6558e8
+    color: #0097b2
 }
 
 .progress-track {
@@ -557,7 +548,7 @@ a {
     display: block;
     width: 68%;
     height: 100%;
-    background: #7569eb;
+    background: #0097b2;
     border-radius: 5px
 }
 
@@ -621,8 +612,8 @@ a {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: #eeeaff;
-    color: #6558e8;
+    background: #e6f5f7;
+    color: #0097b2;
     font-size: 8px;
     font-weight: 800
 }
@@ -660,7 +651,7 @@ a {
 }
 
 .trust-strip {
-    background: #fafaff;
+    background: #f5fbfc;
     border-block: 1px solid #f0eff7
 }
 
@@ -679,7 +670,7 @@ a {
     color: #a0a1b2
 }
 
-.trust-inner div {
+.trust-inner section {
     display: flex;
     align-items: center;
     gap: 24px;
@@ -757,8 +748,8 @@ a {
 }
 
 .icon-purple {
-    background: #f0edff;
-    color: #7165e8
+    background: #e6f5f7;
+    color: #0097b2
 }
 
 .icon-blue {
@@ -792,7 +783,7 @@ a {
 }
 
 .how-section {
-    background: #f8f8fd;
+    background: #f5fbfc;
     padding: 90px 0
 }
 
@@ -860,7 +851,7 @@ a {
     margin-bottom: 85px;
     border-radius: 18px;
     padding: 43px 50px;
-    background: linear-gradient(115deg, #6558e8, #5145c9);
+    background: linear-gradient(115deg, #0097b2, #007d94);
     color: #fff;
     display: flex;
     align-items: center;
@@ -892,7 +883,7 @@ a {
 
 .button-light {
     background: #fff;
-    color: #5145c9;
+    color: #007d94;
     white-space: nowrap;
     box-shadow: none;
     position: relative;
@@ -900,7 +891,7 @@ a {
 }
 
 .button-light:hover {
-    background: #f4f2ff;
+    background: #eaf7f8;
     color: #4438ae
 }
 
@@ -930,13 +921,6 @@ a {
 .footer-brand {
     color: var(--ink);
     font-size: 17px
-}
-
-.footer-brand .brand-mark {
-    width: 29px;
-    height: 29px;
-    font-size: 16px;
-    border-radius: 9px
 }
 
 @media(max-width:900px) {
@@ -1120,7 +1104,7 @@ a {
         flex-direction: column
     }
 
-    .trust-inner div {
+    .trust-inner section {
         gap: 12px;
         flex-wrap: wrap
     }

@@ -1,6 +1,6 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
+require_once __DIR__  . '/../lib/database/connection.php';
+require_once __DIR__  . '/../lib/auth.php';
 
 exigirLogin();
 
@@ -30,14 +30,14 @@ function configuracoesRemoverFoto(?string $caminhoRelativo): void
         return;
     }
 
-    $caminhoAbsoluto = $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/uploads/perfis/' . $nomeArquivo;
+    $caminhoAbsoluto = __DIR__  . '/../uploads/perfis/' . $nomeArquivo;
 
     if (is_file($caminhoAbsoluto)) {
         @unlink($caminhoAbsoluto);
     }
 }
 
-// Recupera os dados diretamente do banco para evitar depender apenas da sessão.
+
 $stmtUsuario = $pdo->prepare(
     'SELECT id, nome, email, senha, role, tema, foto_perfil
      FROM usuarios
@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $diretorioRelativo = 'uploads/perfis/';
-            $diretorioAbsoluto = $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/' . $diretorioRelativo;
+            $diretorioAbsoluto = __DIR__  . '/../' . $diretorioRelativo;
 
             if (!is_dir($diretorioAbsoluto) && !mkdir($diretorioAbsoluto, 0755, true) && !is_dir($diretorioAbsoluto)) {
                 throw new RuntimeException('Não foi possível preparar o diretório de imagens.');
@@ -189,11 +189,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $fotoParaExcluir = $usuario['foto_perfil'];
 
-            // Bloqueia a conta durante o procedimento de exclusão.
+            
             $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE id = ? FOR UPDATE');
             $stmt->execute([$usuarioId]);
 
-            // Para cada projeto criado pelo usuário, procura outro gestor.
+            
             $stmtProjetos = $pdo->prepare(
                 'SELECT id FROM projetos WHERE id_usuario_criador = ? ORDER BY id ASC'
             );
@@ -217,13 +217,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $novoCriadorId = $stmtGestor->fetchColumn();
 
                 if ($novoCriadorId !== false) {
-                    // A titularidade passa para o outro gestor, preservando o projeto.
+                    
                     $stmtTransferir = $pdo->prepare(
                         'UPDATE projetos SET id_usuario_criador = ? WHERE id = ?'
                     );
                     $stmtTransferir->execute([(int) $novoCriadorId, $projetoId]);
                 } else {
-                    // A tabela notificacoes não possui FKs: remove referências antes do projeto.
+                    
                     $stmtLimparNotificacoes = $pdo->prepare(
                         'DELETE FROM notificacoes
                          WHERE id_projeto = ?
@@ -232,13 +232,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                     $stmtLimparNotificacoes->execute([$projetoId, $projetoId, $projetoId]);
 
-                    // Tarefas, categorias, vínculos e convites são removidos por cascata.
+                    
                     $stmtExcluirProjeto = $pdo->prepare('DELETE FROM projetos WHERE id = ?');
                     $stmtExcluirProjeto->execute([$projetoId]);
                 }
             }
 
-            // Remove notificações que apontam para convites que serão apagados em cascata.
+            
             $stmt = $pdo->prepare(
                 'DELETE FROM notificacoes
                  WHERE id_convite IN (
@@ -247,11 +247,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->execute([$usuarioId]);
 
-            // Notificações pertencentes ao usuário não possuem FK para usuarios.
+            
             $stmt = $pdo->prepare('DELETE FROM notificacoes WHERE id_usuario = ?');
             $stmt->execute([$usuarioId]);
 
-            // Convites pendentes destinados ao e-mail antigo deixam de ser utilizáveis.
+            
             $stmt = $pdo->prepare(
                 "UPDATE convites_projeto
                  SET status = 'revogado'
@@ -259,7 +259,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->execute([$usuario['email']]);
 
-            // As demais relações do usuário possuem ON DELETE CASCADE.
+            
             $stmt = $pdo->prepare('DELETE FROM usuarios WHERE id = ?');
             $stmt->execute([$usuarioId]);
 
@@ -319,8 +319,8 @@ $primeiraLetra = function_exists('mb_substr')
     <link rel="stylesheet" href="../css/dashboard.css">
 </head>
 <body>
-<div class="dashboard-container">
-    <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php'; ?>
+<section class="dashboard-container">
+    <?php require_once __DIR__  . '/../components/sidebar.php'; ?>
 
     <main class="main-content settings-main">
         <header class="topbar">
@@ -331,40 +331,40 @@ $primeiraLetra = function_exists('mb_substr')
         </header>
 
         <?php if ($erro !== ''): ?>
-            <div class="settings-alert settings-alert-error" role="alert">
+            <section class="settings-alert settings-alert-error" role="alert">
                 <?= configuracoesEscapar($erro) ?>
-            </div>
+            </section>
         <?php endif; ?>
 
         <section class="settings-intro">
-            <div class="settings-profile-preview">
+            <section class="settings-profile-preview">
                 <?php if ($fotoPerfil): ?>
                     <img src="../<?= configuracoesEscapar($fotoPerfil) ?>" alt="Foto de perfil">
                 <?php else: ?>
                     <span><?= configuracoesEscapar($primeiraLetra) ?></span>
                 <?php endif; ?>
-            </div>
-            <div>
+            </section>
+            <section>
                 <h2><?= configuracoesEscapar($usuario['nome']) ?></h2>
                 <p><?= configuracoesEscapar($usuario['email']) ?></p>
-            </div>
+            </section>
         </section>
 
         <section class="settings-grid">
             <article class="settings-card">
-                <div class="settings-card-heading">
+                <section class="settings-card-heading">
                     <span class="settings-icon">◐</span>
-                    <div>
+                    <section>
                         <h2>Aparência</h2>
                         <p>Escolha como o TarefAí será exibido.</p>
-                    </div>
-                </div>
+                    </section>
+                </section>
 
                 <form method="POST" class="settings-form">
                     <input type="hidden" name="csrf_token" value="<?= configuracoesEscapar($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="acao" value="alterar_tema">
 
-                    <div class="theme-options">
+                    <section class="theme-options">
                         <label class="theme-option <?= $temaAtual === 'claro' ? 'selected' : '' ?>">
                             <input type="radio" name="tema" value="claro" <?= $temaAtual === 'claro' ? 'checked' : '' ?>>
                             <span class="theme-preview theme-preview-light"><i></i><i></i><i></i></span>
@@ -375,19 +375,19 @@ $primeiraLetra = function_exists('mb_substr')
                             <span class="theme-preview theme-preview-dark"><i></i><i></i><i></i></span>
                             <strong>Escuro</strong>
                         </label>
-                    </div>
+                    </section>
                     <button type="submit" class="settings-button">Salvar tema</button>
                 </form>
             </article>
 
             <article class="settings-card">
-                <div class="settings-card-heading">
+                <section class="settings-card-heading">
                     <span class="settings-icon">✎</span>
-                    <div>
+                    <section>
                         <h2>Nome de exibição</h2>
                         <p>Altere o nome apresentado na sua conta.</p>
-                    </div>
-                </div>
+                    </section>
+                </section>
 
                 <form method="POST" class="settings-form">
                     <input type="hidden" name="csrf_token" value="<?= configuracoesEscapar($_SESSION['csrf_token']) ?>">
@@ -399,13 +399,13 @@ $primeiraLetra = function_exists('mb_substr')
             </article>
 
             <article class="settings-card">
-                <div class="settings-card-heading">
+                <section class="settings-card-heading">
                     <span class="settings-icon">▧</span>
-                    <div>
+                    <section>
                         <h2>Foto de perfil</h2>
                         <p>Envie uma imagem JPG, PNG ou WEBP de até 5 MB.</p>
-                    </div>
-                </div>
+                    </section>
+                </section>
 
                 <form method="POST" enctype="multipart/form-data" class="settings-form">
                     <input type="hidden" name="csrf_token" value="<?= configuracoesEscapar($_SESSION['csrf_token']) ?>">
@@ -417,17 +417,17 @@ $primeiraLetra = function_exists('mb_substr')
             </article>
 
             <article class="settings-card settings-danger-card">
-                <div class="settings-card-heading">
+                <section class="settings-card-heading">
                     <span class="settings-icon danger-icon">!</span>
-                    <div>
+                    <section>
                         <h2>Excluir conta</h2>
                         <p>Esta ação é permanente e não poderá ser desfeita.</p>
-                    </div>
-                </div>
+                    </section>
+                </section>
 
-                <div class="settings-warning">
+                <section class="settings-warning">
                     Seus projetos serão transferidos para outro gestor quando houver um. Projetos sem outro gestor serão excluídos, juntamente com suas tarefas e categorias.
-                </div>
+                </section>
 
                 <form method="POST" class="settings-form" id="deleteAccountForm">
                     <input type="hidden" name="csrf_token" value="<?= configuracoesEscapar($_SESSION['csrf_token']) ?>">
@@ -441,7 +441,7 @@ $primeiraLetra = function_exists('mb_substr')
             </article>
         </section>
     </main>
-</div>
+</section>
 
 <script>
 document.getElementById('deleteAccountForm')?.addEventListener('submit', function (event) {

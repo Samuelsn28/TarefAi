@@ -1,7 +1,5 @@
 <?php
-/**
- * Funções para registrar notificações internas do TarefAi.
- */
+
 
 if (!function_exists('criarNotificacao')) {
     function criarNotificacao(

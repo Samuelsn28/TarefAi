@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/admin.php';
+require_once __DIR__  . '/../lib/database/connection.php';
+require_once __DIR__  . '/../lib/auth.php';
+require_once __DIR__  . '/../lib/admin.php';
 
 exigirAdmin();
 
@@ -56,8 +56,8 @@ foreach ($atividadeTarefas as $linha) {
     <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
-<div class="dashboard-container">
-    <?php require $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php'; ?>
+<section class="dashboard-container">
+    <?php require __DIR__  . '/../components/sidebar.php'; ?>
     <main class="main-content admin-main">
         <header class="topbar">
             <section><span class="topbar-label">ADMINISTRAÇÃO</span><h1>Relatórios</h1></section>
@@ -77,22 +77,22 @@ foreach ($atividadeTarefas as $linha) {
                 <h2>Criação de tarefas</h2>
                 <p>Tarefas criadas nos últimos seis meses, agrupadas por mês.</p>
                 <?php if (!$atividadeTarefas): ?>
-                    <div class="admin-empty">Não há dados de criação de tarefas nesse período.</div>
+                    <section class="admin-empty">Não há dados de criação de tarefas nesse período.</section>
                 <?php else: ?>
-                    <div class="admin-bars">
+                    <section class="admin-bars">
                         <?php foreach ($atividadeTarefas as $linha): ?>
                             <?php
                                 $mesTimestamp = strtotime($linha['mes'] . '-01');
                                 $rotuloMes = $mesTimestamp ? date('m/Y', $mesTimestamp) : $linha['mes'];
                                 $largura = (int) round(((int) $linha['total'] / $maxTarefasMes) * 100);
                             ?>
-                            <div class="admin-bar-row">
+                            <section class="admin-bar-row">
                                 <span><?= adminEscapar($rotuloMes) ?></span>
-                                <div class="admin-bar-track"><div class="admin-bar-fill" style="width:<?= $largura ?>%"></div></div>
+                                <section class="admin-bar-track"><section class="admin-bar-fill" style="width:<?= $largura ?>%"></section></section>
                                 <strong><?= (int) $linha['total'] ?></strong>
-                            </div>
+                            </section>
                         <?php endforeach; ?>
-                    </div>
+                    </section>
                 <?php endif; ?>
             </article>
 
@@ -101,14 +101,14 @@ foreach ($atividadeTarefas as $linha) {
                 <p>Convites que ainda aguardam resposta e não expiraram.</p>
                 <strong style="font-size:36px;color:var(--text)"><?= $totais['convites'] ?></strong>
                 <p style="margin-top:8px">Convites pendentes no momento.</p>
-                <div class="admin-note">Convites expirados ou revogados não são contabilizados como pendentes.</div>
+                <section class="admin-note">Convites expirados ou revogados não são contabilizados como pendentes.</section>
             </article>
         </section>
 
         <section class="admin-card" style="margin-top:18px">
             <h2>Projetos com maior volume de tarefas</h2>
             <p>Os dez projetos com mais tarefas cadastradas.</p>
-            <div class="admin-table-wrap">
+            <section class="admin-table-wrap">
                 <table class="admin-table">
                     <thead><tr><th>Projeto</th><th>Criador</th><th>Participantes</th><th>Tarefas</th><th>Concluídas</th><th>Conclusão</th></tr></thead>
                     <tbody>
@@ -126,9 +126,9 @@ foreach ($atividadeTarefas as $linha) {
                     <?php if (!$projetos): ?><tr><td colspan="6" class="admin-empty">Nenhum projeto cadastrado.</td></tr><?php endif; ?>
                     </tbody>
                 </table>
-            </div>
+            </section>
         </section>
     </main>
-</div>
+</section>
 </body>
 </html>

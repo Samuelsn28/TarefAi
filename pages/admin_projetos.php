@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/admin.php';
+require_once __DIR__ . '/../lib/database/connection.php';
+require_once __DIR__ . '/../lib/auth.php';
+require_once __DIR__ . '/../lib/admin.php';
 
 exigirAdmin();
 
@@ -57,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmtParticipante = $pdo->prepare("INSERT IGNORE INTO participantes_projeto (id_usuario, id_projeto) VALUES (?, ?)");
                 $stmtParticipante->execute([$novoCriadorId, $idProjeto]);
 
-                // Ao transferir a titularidade, o antigo criador deixa de ser gestor
-                // por esse vínculo específico. Outros gestores permanecem inalterados.
+                
+                
                 $stmtRemoverGestorAntigo = $pdo->prepare("DELETE FROM gestores_projeto WHERE id_projeto = ? AND id_usuario = ?");
                 $stmtRemoverGestorAntigo->execute([$idProjeto, (int) $projeto['id_usuario_criador']]);
 
@@ -151,8 +151,8 @@ $usuariosAtivos = $pdo->query("SELECT id, nome, email FROM usuarios WHERE status
     <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
-<div class="dashboard-container">
-    <?php require $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php'; ?>
+<section class="dashboard-container">
+    <?php require __DIR__  . '/../components/sidebar.php'; ?>
     <main class="main-content admin-main">
         <header class="topbar">
             <section><span class="topbar-label">ADMINISTRAÇÃO</span><h1>Projetos</h1></section>
@@ -160,19 +160,19 @@ $usuariosAtivos = $pdo->query("SELECT id, nome, email FROM usuarios WHERE status
         </header>
         <p class="admin-intro">Consulte todos os projetos da plataforma, transfira sua titularidade ou remova projetos. A consulta administrativa não adiciona você à equipe nem concede permissões operacionais no projeto.</p>
 
-        <?php if ($erro): ?><div class="admin-alert error"><?= adminEscapar($erro) ?></div><?php endif; ?>
-        <?php if ($sucesso): ?><div class="admin-alert success"><?= adminEscapar($sucesso) ?></div><?php endif; ?>
+        <?php if ($erro): ?><section class="admin-alert error"><?= adminEscapar($erro) ?></section><?php endif; ?>
+        <?php if ($sucesso): ?><section class="admin-alert success"><?= adminEscapar($sucesso) ?></section><?php endif; ?>
 
         <section class="admin-card">
-            <div class="admin-toolbar">
+            <section class="admin-toolbar">
                 <form class="admin-search" method="GET">
                     <input class="admin-input" type="search" name="busca" value="<?= adminEscapar($busca) ?>" placeholder="Buscar projeto ou criador...">
                     <button class="admin-btn primary" type="submit">Buscar</button>
                 </form>
                 <span class="admin-badge"><?= $total ?> projeto(s)</span>
-            </div>
+            </section>
 
-            <div class="admin-table-wrap">
+            <section class="admin-table-wrap">
                 <table class="admin-table">
                     <thead><tr><th>Projeto</th><th>Criador atual</th><th>Equipe</th><th>Tarefas</th><th>Transferir titularidade</th><th>Ações</th></tr></thead>
                     <tbody>
@@ -212,7 +212,7 @@ $usuariosAtivos = $pdo->query("SELECT id, nome, email FROM usuarios WHERE status
                     <?php if (!$projetos): ?><tr><td colspan="6" class="admin-empty">Nenhum projeto encontrado.</td></tr><?php endif; ?>
                     </tbody>
                 </table>
-            </div>
+            </section>
 
             <?php if ($totalPaginas > 1): ?>
                 <nav class="admin-pagination">
@@ -223,6 +223,6 @@ $usuariosAtivos = $pdo->query("SELECT id, nome, email FROM usuarios WHERE status
             <?php endif; ?>
         </section>
     </main>
-</div>
+</section>
 </body>
 </html>

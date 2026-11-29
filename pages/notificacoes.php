@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/notificacoes.php';
+require_once __DIR__  . '/../lib/database/connection.php';
+require_once __DIR__  . '/../lib/auth.php';
+require_once __DIR__  . '/../lib/notificacoes.php';
 
 exigirLogin();
 
@@ -100,7 +100,7 @@ $nomeUsuario = $_SESSION['nome'] ?? 'Usuário';
 </head>
 <body>
 <section class="dashboard-container">
-    <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php'; ?>
+    <?php require_once __DIR__  . '/../components/sidebar.php'; ?>
 
     <main class="main-content">
         <header class="topbar">
@@ -108,23 +108,15 @@ $nomeUsuario = $_SESSION['nome'] ?? 'Usuário';
                 <span class="topbar-label">CENTRAL DE AVISOS</span>
                 <h1>Notificações</h1>
             </section>
-            <section class="topbar-user">
-                <div class="topbar-avatar">
-                    <?= notificacoesEscapar(function_exists('mb_substr') ? mb_substr($nomeUsuario, 0, 1, 'UTF-8') : substr($nomeUsuario, 0, 1)) ?>
-                </div>
-                <div>
-                    <strong><?= notificacoesEscapar($nomeUsuario) ?></strong>
-                    <span>Usuário</span>
-                </div>
-            </section>
+            
         </header>
 
         <section class="notifications-content">
             <section class="notifications-header">
-                <div>
+                <section>
                     <h1>Suas notificações</h1>
                     <p><?= $totalNaoLidas ?> não lida(s)</p>
-                </div>
+                </section>
 
                 <?php if ($totalNaoLidas > 0): ?>
                     <form method="POST">
@@ -146,7 +138,7 @@ $nomeUsuario = $_SESSION['nome'] ?? 'Usuário';
                         $urlDestino = 'notificacoes.php';
 
                         if ($notificacao['tipo'] === 'convite_projeto' && !empty($notificacao['id_convite'])) {
-                            $urlDestino = '/TarefAi/aceitar_convite.php?id_convite=' . (int) $notificacao['id_convite'];
+                            $urlDestino = '../aceitar_convite.php?id_convite=' . (int) $notificacao['id_convite'];
                         } elseif (!empty($notificacao['id_projeto'])) {
                             $urlDestino = 'projeto.php?id=' . (int) $notificacao['id_projeto'];
                         }

@@ -1,6 +1,6 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
+require_once __DIR__ . '/../lib/database/connection.php';
+require_once __DIR__ . '/../lib/auth.php';
 
 if (!empty($_SESSION['usuario_id'])) {
     exigirLogin();
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['tema'] = $usuario['tema'] ?: 'claro';
             $_SESSION['foto_perfil'] = $usuario['foto_perfil'];
 
-            // Atualiza o token após autenticação.
+            
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
                 header('Location: dashboard.php');
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Entrar | TarefAí</title>
 
     <link rel="stylesheet" href="../css/geral.css">
-    <script src="../scripts/js/auth.js" defer></script>
+    <script src="../scripts/auth.js" defer></script>
 </head>
 
 <body class="auth-page">
@@ -80,9 +80,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <main class="auth-container">
 
     <section class="auth-brand">
-        <section class="brand-logo">T</section>
-
-        <h1>TarefAí</h1>
 
         <p>
             Suas tarefas, seus projetos e sua equipe.

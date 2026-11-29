@@ -1,4 +1,4 @@
-/* Área administrativa do TarefAí */
+
 .admin-main { min-width: 0; }
 .admin-intro { margin: -10px 0 24px; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
 .admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }

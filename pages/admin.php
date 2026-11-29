@@ -1,7 +1,7 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/database/connection.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/auth.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/lib/admin.php';
+require_once __DIR__ . '/../lib/database/connection.php';
+require_once __DIR__ . '/../lib/auth.php';
+require_once __DIR__ . '/../lib/admin.php';
 
 exigirAdmin();
 
@@ -48,8 +48,8 @@ function adminDataCurta(?string $data): string
     <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
-<div class="dashboard-container">
-    <?php require $_SERVER['DOCUMENT_ROOT'] . '/TarefAi/components/sidebar.php'; ?>
+<section class="dashboard-container">
+    <?php require __DIR__ . '/../components/sidebar.php'; ?>
 
     <main class="main-content admin-main">
         <header class="topbar">
@@ -92,30 +92,30 @@ function adminDataCurta(?string $data): string
             <article class="admin-card">
                 <h2>Atalhos administrativos</h2>
                 <p>Gerencie a plataforma sem assumir a gestão dos projetos dos usuários.</p>
-                <div class="admin-shortcuts">
+                <section class="admin-shortcuts">
                     <a class="admin-shortcut" href="usuarios.php"><span class="admin-shortcut-icon">♙</span>Usuários</a>
                     <a class="admin-shortcut" href="admin_projetos.php"><span class="admin-shortcut-icon">▣</span>Projetos</a>
                     <a class="admin-shortcut" href="admin_relatorios.php"><span class="admin-shortcut-icon">▥</span>Relatórios</a>
                     <a class="admin-shortcut" href="admin_atividades.php"><span class="admin-shortcut-icon">◷</span>Histórico</a>
                     <a class="admin-shortcut" href="admin_configuracoes.php"><span class="admin-shortcut-icon">⚙</span>Configurações</a>
                     <a class="admin-shortcut" href="dashboard.php"><span class="admin-shortcut-icon">⌂</span>Meu dashboard</a>
-                </div>
+                </section>
             </article>
 
             <article class="admin-card">
                 <h2>Atividade recente</h2>
                 <p>Últimas operações realizadas na área administrativa.</p>
                 <?php if (!$logsRecentes): ?>
-                    <div class="admin-empty">Ainda não há ações administrativas registradas.</div>
+                    <section class="admin-empty">Ainda não há ações administrativas registradas.</section>
                 <?php else: ?>
                     <?php foreach ($logsRecentes as $log): ?>
-                        <div class="admin-log-item">
-                            <div>
+                        <section class="admin-log-item">
+                            <section>
                                 <strong><?= adminEscapar($log['administrador']) ?> · <?= adminEscapar(str_replace('_', ' ', $log['acao'])) ?></strong>
                                 <p><?= adminEscapar($log['detalhes']) ?></p>
-                            </div>
+                            </section>
                             <time><?= adminEscapar(adminDataCurta($log['criado_em'])) ?></time>
-                        </div>
+                        </section>
                     <?php endforeach; ?>
                     <a class="admin-btn" href="admin_atividades.php">Ver histórico completo</a>
                 <?php endif; ?>
@@ -125,20 +125,20 @@ function adminDataCurta(?string $data): string
         <section class="admin-card" style="margin-top:18px">
             <h2>Indicadores operacionais</h2>
             <p>Dados atuais da plataforma.</p>
-            <div class="admin-bars">
-                <div class="admin-bar-row">
+            <section class="admin-bars">
+                <section class="admin-bar-row">
                     <span>Tarefas concluídas</span>
-                    <div class="admin-bar-track"><div class="admin-bar-fill" style="width:<?= $percentualConclusao ?>%"></div></div>
+                    <section class="admin-bar-track"><section class="admin-bar-fill" style="width:<?= $percentualConclusao ?>%"></section></section>
                     <strong><?= $percentualConclusao ?>%</strong>
-                </div>
-                <div class="admin-bar-row">
+                </section>
+                <section class="admin-bar-row">
                     <span>Convites pendentes</span>
-                    <div class="admin-bar-track"><div class="admin-bar-fill" style="width:<?= min(100, $totais['convites'] * 10) ?>%"></div></div>
+                    <section class="admin-bar-track"><section class="admin-bar-fill" style="width:<?= min(100, $totais['convites'] * 10) ?>%"></section></section>
                     <strong><?= $totais['convites'] ?></strong>
-                </div>
-            </div>
+                </section>
+            </section>
         </section>
     </main>
-</div>
+</section>
 </body>
 </html>

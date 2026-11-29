@@ -1,8 +1,9 @@
--- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
+/*M!999999\- enable the sandbox mode */ 
+-- MariaDB dump 10.19-11.8.6-MariaDB, for debian-linux-gnu (x86_64)
 --
 -- Host: localhost    Database: tarefai_db
 -- ------------------------------------------------------
--- Server version	10.4.32-MariaDB
+-- Server version	11.8.6-MariaDB-0+deb13u1 from Debian
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -13,7 +14,42 @@
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
+
+--
+-- Table structure for table `admin_logs`
+--
+
+DROP TABLE IF EXISTS `admin_logs`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `admin_logs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `admin_id` int(11) DEFAULT NULL,
+  `acao` varchar(80) NOT NULL,
+  `entidade` varchar(50) NOT NULL,
+  `entidade_id` int(11) DEFAULT NULL,
+  `detalhes` text DEFAULT NULL,
+  `criado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_admin_logs_admin` (`admin_id`),
+  KEY `idx_admin_logs_data` (`criado_em`),
+  KEY `idx_admin_logs_entidade` (`entidade`,`entidade_id`),
+  CONSTRAINT `fk_admin_logs_usuario` FOREIGN KEY (`admin_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `admin_logs`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `admin_logs` WRITE;
+/*!40000 ALTER TABLE `admin_logs` DISABLE KEYS */;
+/*!40000 ALTER TABLE `admin_logs` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `categorias`
@@ -21,7 +57,7 @@
 
 DROP TABLE IF EXISTS `categorias`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `categorias` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_projeto` int(11) NOT NULL,
@@ -37,10 +73,13 @@ CREATE TABLE `categorias` (
 -- Dumping data for table `categorias`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `categorias` WRITE;
 /*!40000 ALTER TABLE `categorias` DISABLE KEYS */;
 /*!40000 ALTER TABLE `categorias` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `categorias_aplicadas`
@@ -48,7 +87,7 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `categorias_aplicadas`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `categorias_aplicadas` (
   `id_tarefa` int(11) NOT NULL,
   `id_categoria` int(11) NOT NULL,
@@ -63,10 +102,45 @@ CREATE TABLE `categorias_aplicadas` (
 -- Dumping data for table `categorias_aplicadas`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `categorias_aplicadas` WRITE;
 /*!40000 ALTER TABLE `categorias_aplicadas` DISABLE KEYS */;
 /*!40000 ALTER TABLE `categorias_aplicadas` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
+
+--
+-- Table structure for table `configuracoes_plataforma`
+--
+
+DROP TABLE IF EXISTS `configuracoes_plataforma`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `configuracoes_plataforma` (
+  `chave` varchar(80) NOT NULL,
+  `valor` text NOT NULL,
+  `atualizado_por` int(11) DEFAULT NULL,
+  `atualizado_em` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`chave`),
+  KEY `idx_configuracoes_atualizado_por` (`atualizado_por`),
+  CONSTRAINT `fk_configuracoes_admin` FOREIGN KEY (`atualizado_por`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `configuracoes_plataforma`
+--
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+LOCK TABLES `configuracoes_plataforma` WRITE;
+/*!40000 ALTER TABLE `configuracoes_plataforma` DISABLE KEYS */;
+INSERT INTO `configuracoes_plataforma` VALUES
+('cadastros_abertos','1',NULL,'2026-11-29 18:35:35');
+/*!40000 ALTER TABLE `configuracoes_plataforma` ENABLE KEYS */;
+UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `convites_projeto`
@@ -74,7 +148,7 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `convites_projeto`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `convites_projeto` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_projeto` int(11) NOT NULL,
@@ -91,18 +165,20 @@ CREATE TABLE `convites_projeto` (
   KEY `fk_convites_usuario_convidou` (`id_usuario_convidou`),
   CONSTRAINT `fk_convites_projeto` FOREIGN KEY (`id_projeto`) REFERENCES `projetos` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_convites_usuario_convidou` FOREIGN KEY (`id_usuario_convidou`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `convites_projeto`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `convites_projeto` WRITE;
 /*!40000 ALTER TABLE `convites_projeto` DISABLE KEYS */;
-INSERT INTO `convites_projeto` VALUES (1,1,'samuel@gmail.com','2983d1e1140311d49b64581d61a850fe782c1687225b078779a7f0c9d997ab6e',1,'aceito','2026-11-23 16:21:00','2026-11-30 13:21:00','2026-11-23 13:27:56'),(2,4,'angelo@gmail.com','88a569d0ed2a9f8008a6f13d0e5f3f47635e1aa8c09978cd33b209e232701957',2,'aceito','2026-11-26 16:56:54','2026-12-03 13:56:54','2026-11-26 13:57:16');
 /*!40000 ALTER TABLE `convites_projeto` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `gestores_projeto`
@@ -110,7 +186,7 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `gestores_projeto`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `gestores_projeto` (
   `id_usuario` int(11) NOT NULL,
   `id_projeto` int(11) NOT NULL,
@@ -125,10 +201,13 @@ CREATE TABLE `gestores_projeto` (
 -- Dumping data for table `gestores_projeto`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `gestores_projeto` WRITE;
 /*!40000 ALTER TABLE `gestores_projeto` DISABLE KEYS */;
 /*!40000 ALTER TABLE `gestores_projeto` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `notificacoes`
@@ -136,7 +215,7 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `notificacoes`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `notificacoes` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_usuario` int(11) NOT NULL,
@@ -154,18 +233,20 @@ CREATE TABLE `notificacoes` (
   KEY `idx_notificacoes_convite` (`id_convite`),
   KEY `idx_notificacoes_projeto` (`id_projeto`),
   KEY `idx_notificacoes_tarefa` (`id_tarefa`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `notificacoes`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `notificacoes` WRITE;
 /*!40000 ALTER TABLE `notificacoes` DISABLE KEYS */;
-INSERT INTO `notificacoes` VALUES (1,5,'convite_projeto','Convite para um projeto','Você foi convidado para participar do projeto 67.',4,NULL,2,'2026-11-26 13:57:08','2026-11-26 13:56:54'),(2,2,'tarefa_concluida','Tarefa concluída','A tarefa \"Dar o cu\" foi concluída no projeto 67.',4,5,NULL,'2026-11-26 14:00:57','2026-11-26 14:00:24');
 /*!40000 ALTER TABLE `notificacoes` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `participantes_projeto`
@@ -173,7 +254,7 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `participantes_projeto`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `participantes_projeto` (
   `id_usuario` int(11) NOT NULL,
   `id_projeto` int(11) NOT NULL,
@@ -189,11 +270,13 @@ CREATE TABLE `participantes_projeto` (
 -- Dumping data for table `participantes_projeto`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `participantes_projeto` WRITE;
 /*!40000 ALTER TABLE `participantes_projeto` DISABLE KEYS */;
-INSERT INTO `participantes_projeto` VALUES (2,1,'2026-11-23 16:27:56'),(2,2,'2026-11-23 16:36:56'),(2,4,'2026-11-23 17:23:33'),(3,3,'2026-11-23 16:40:44'),(5,4,'2026-11-26 16:57:16');
 /*!40000 ALTER TABLE `participantes_projeto` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `projetos`
@@ -201,7 +284,7 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `projetos`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `projetos` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `nome` varchar(150) NOT NULL,
@@ -209,18 +292,20 @@ CREATE TABLE `projetos` (
   PRIMARY KEY (`id`),
   KEY `id_usuario_criador` (`id_usuario_criador`),
   CONSTRAINT `projetos_ibfk_1` FOREIGN KEY (`id_usuario_criador`) REFERENCES `usuarios` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `projetos`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `projetos` WRITE;
 /*!40000 ALTER TABLE `projetos` DISABLE KEYS */;
-INSERT INTO `projetos` VALUES (1,'Porra 2',1),(2,'Caralho!',2),(3,'Desenvolvimento de Humanos',3),(4,'67',2);
 /*!40000 ALTER TABLE `projetos` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `responsaveis`
@@ -228,7 +313,7 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `responsaveis`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `responsaveis` (
   `id_usuario` int(11) NOT NULL,
   `id_tarefa` int(11) NOT NULL,
@@ -243,11 +328,13 @@ CREATE TABLE `responsaveis` (
 -- Dumping data for table `responsaveis`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `responsaveis` WRITE;
 /*!40000 ALTER TABLE `responsaveis` DISABLE KEYS */;
-INSERT INTO `responsaveis` VALUES (1,4),(2,2),(2,3),(3,1),(5,5);
 /*!40000 ALTER TABLE `responsaveis` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `tarefas`
@@ -255,7 +342,7 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `tarefas`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tarefas` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_projeto` int(11) NOT NULL,
@@ -266,18 +353,20 @@ CREATE TABLE `tarefas` (
   PRIMARY KEY (`id`),
   KEY `id_projeto` (`id_projeto`),
   CONSTRAINT `tarefas_ibfk_1` FOREIGN KEY (`id_projeto`) REFERENCES `projetos` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `tarefas`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `tarefas` WRITE;
 /*!40000 ALTER TABLE `tarefas` DISABLE KEYS */;
-INSERT INTO `tarefas` VALUES (1,3,'Desenvolver humanos 1','2026-11-23 13:43:15','2026-11-23 13:43:48',NULL),(2,1,'Toma no cu','2026-11-23 14:11:35','2026-11-23 14:21:41',NULL),(3,4,'67','2026-11-23 14:23:46',NULL,NULL),(4,1,'104','2026-11-23 14:42:16','2026-11-23 14:42:19',NULL),(5,4,'Dar o cu 21','2026-11-26 14:00:10','2026-11-26 14:00:24',NULL);
 /*!40000 ALTER TABLE `tarefas` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
 --
 -- Table structure for table `usuarios`
@@ -285,29 +374,34 @@ UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `usuarios`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
+/*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `usuarios` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `nome` varchar(120) NOT NULL,
   `email` varchar(150) NOT NULL,
   `senha` varchar(255) NOT NULL,
   `role` enum('admin','default') NOT NULL DEFAULT 'default',
+  `status` enum('ativo','bloqueado') NOT NULL DEFAULT 'ativo',
   `tema` enum('claro','escuro') NOT NULL DEFAULT 'claro',
   `foto_perfil` varchar(255) DEFAULT NULL,
+  `ultimo_acesso` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+  UNIQUE KEY `email` (`email`),
+  KEY `idx_usuarios_status_role` (`status`,`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `usuarios`
 --
 
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `usuarios` WRITE;
 /*!40000 ALTER TABLE `usuarios` DISABLE KEYS */;
-INSERT INTO `usuarios` VALUES (1,'Yasmim','yasmim@gmail.com','$2y$10$zT5gQN5b.6XjBc7dcmKZ9.biEOLYj6UZK0uJJsDVc1SREfwnAZUNO','admin','claro',NULL),(2,'Samuel','samuel@gmail.com','$2y$10$bV5e2ODHz7GlHuv005wqX.SuorcehNmhHvCXngXO2ayu17UnRLeyy','default','escuro',NULL),(3,'PedrinMatador','pedrinomatador@gmail.com','$2y$10$.wKW0NrawMYu3kmWhPvPeuo7cH4xV.4AdqqzGBjSkItnyj9Sh6GcW','default','claro',NULL),(4,'aiai','ai@gmail.com','$2y$10$yFzJhJWowHFNh1Kuo1qLkuemcCZYIE.Qokdi9.fm3uWRal2ggxYf6','default','claro',NULL),(5,'Angelo','angelo@gmail.com','$2y$10$A3fPMqsv/ToT5B34jJY7keTvuEnl1Oz8SdayZgCY6/0cUTf6mrpM6','default','claro',NULL);
 /*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
 UNLOCK TABLES;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -316,6 +410,6 @@ UNLOCK TABLES;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-26 14:39:18
+-- Dump completed on 2026-11-29 18:37:22
