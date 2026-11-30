@@ -1,4 +1,4 @@
-/*M!999999\- enable the sandbox mode */ 
+
 -- MariaDB dump 10.19-11.8.6-MariaDB, for debian-linux-gnu (x86_64)
 --
 -- Host: localhost    Database: tarefai_db
