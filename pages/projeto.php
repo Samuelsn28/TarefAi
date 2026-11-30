@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     
-    $acoesDeGerenciamento = ['criar', 'editar', 'excluir', 'convidar_participante', 'alterar_gestor'];
+    $acoesDeGerenciamento = ['criar', 'editar', 'excluir', 'criar_categoria', 'convidar_participante', 'alterar_gestor'];
 
     if (in_array($acao, $acoesDeGerenciamento, true) && !$podeGerenciarTarefas) {
         http_response_code(403);
@@ -176,9 +176,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        
 
-        if ($acao === 'alterar_gestor') {
+        if ($acao === 'criar_categoria') {
+            $nomeCategoria = trim((string) ($_POST['nome_categoria'] ?? ''));
+            $corCategoria = trim((string) ($_POST['cor_categoria'] ?? '#0097b2'));
+
+            if ($nomeCategoria === '') {
+                throw new Exception('Informe o nome da categoria.');
+            }
+
+            if (function_exists('mb_strlen') ? mb_strlen($nomeCategoria, 'UTF-8') > 100 : strlen($nomeCategoria) > 100) {
+                throw new Exception('O nome da categoria deve ter no máximo 100 caracteres.');
+            }
+
+            if (!preg_match('/^#[0-9a-fA-F]{6}$/', $corCategoria)) {
+                throw new Exception('Selecione uma cor válida para a categoria.');
+            }
+
+            $stmtCategoriaExistente = $pdo->prepare("
+                SELECT id
+                FROM categorias
+                WHERE id_projeto = ?
+                  AND LOWER(nome) = LOWER(?)
+                LIMIT 1
+            ");
+            $stmtCategoriaExistente->execute([$idProjeto, $nomeCategoria]);
+
+            if ($stmtCategoriaExistente->fetchColumn()) {
+                throw new Exception('Já existe uma categoria com esse nome neste projeto.');
+            }
+
+            $stmtCriarCategoria = $pdo->prepare("
+                INSERT INTO categorias (id_projeto, nome, cor)
+                VALUES (?, ?, ?)
+            ");
+            $stmtCriarCategoria->execute([$idProjeto, $nomeCategoria, $corCategoria]);
+
+            tarefasRedirecionar($idProjeto, 'Categoria criada com sucesso! Agora ela pode ser atribuída às tarefas deste projeto.');
+
+        } elseif ($acao === 'alterar_gestor') {
             $idMembro = filter_var($_POST['id_membro'] ?? null, FILTER_VALIDATE_INT);
             $operacaoGestor = (string) ($_POST['operacao_gestor'] ?? '');
 
@@ -1549,6 +1585,55 @@ unset($_SESSION['convite_link_gerado'], $_SESSION['convite_email_gerado']);
             <?php if ($podeGerenciarTarefas): ?>
                 <section class="task-form-card">
                     <section class="card-heading">
+                        <h2>Categorias do projeto</h2>
+                    </section>
+                    <p>As categorias criadas aqui pertencem somente a este projeto. Você poderá selecionar uma ou mais delas ao criar ou editar tarefas.</p>
+
+                    <form method="POST" action="projeto.php?id=<?= (int) $idProjeto ?>" class="invite-form">
+                        <input type="hidden" name="csrf_token" value="<?= tarefasEscapar($csrfToken) ?>">
+                        <input type="hidden" name="acao" value="criar_categoria">
+                        <section class="form-group">
+                            <label for="nome_categoria">Nome da categoria</label>
+                            <input
+                                type="text"
+                                id="nome_categoria"
+                                name="nome_categoria"
+                                class="form-control"
+                                maxlength="100"
+                                placeholder="Ex.: Urgente, Design, Documentação"
+                                required
+                            >
+                        </section>
+                        <section class="form-group">
+                            <label for="cor_categoria">Cor da categoria</label>
+                            <input
+                                type="color"
+                                id="cor_categoria"
+                                name="cor_categoria"
+                                value="#0097b2"
+                                class="form-control"
+                                style="width: 76px; min-height: 42px; padding: 4px; cursor: pointer;"
+                            >
+                        </section>
+                        <button type="submit" class="btn btn-primary">Criar categoria</button>
+                    </form>
+
+                    <?php if (!empty($categorias)): ?>
+                        <section class="team-list" style="margin-top: 16px;">
+                            <?php foreach ($categorias as $categoria): ?>
+                                <span class="team-member" style="display:inline-flex;align-items:center;gap:8px;">
+                                    <span class="task-tag-color" style="background: <?= tarefasEscapar($categoria['cor']) ?>"></span>
+                                    <?= tarefasEscapar($categoria['nome']) ?>
+                                </span>
+                            <?php endforeach; ?>
+                        </section>
+                    <?php else: ?>
+                        <p>Nenhuma categoria foi criada neste projeto.</p>
+                    <?php endif; ?>
+                </section>
+
+                <section class="task-form-card">
+                    <section class="card-heading">
                         <h2><?= $tarefaEdicao ? 'Editar tarefa' : 'Nova tarefa' ?></h2>
                     </section>
 
@@ -1598,7 +1683,7 @@ unset($_SESSION['convite_link_gerado'], $_SESSION['convite_email_gerado']);
                         <section class="form-group">
                             <label>Categorias</label>
                             <?php if (empty($categorias)): ?>
-                                <p>Nenhuma categoria cadastrada neste projeto. Você pode cadastrar categorias na página de categorias.</p>
+                                <p>Este projeto ainda não possui categorias. Crie uma categoria no painel “Categorias do projeto” acima.</p>
                             <?php else: ?>
                                 <section class="selection-grid">
                                     <?php foreach ($categorias as $categoria): ?>
